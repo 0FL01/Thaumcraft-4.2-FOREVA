@@ -3,7 +3,6 @@ package thaumcraft.api.wands;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import java.text.DecimalFormat;
-import java.util.LinkedHashMap;
 import java.util.List;
 import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.entity.Entity;
@@ -58,17 +57,24 @@ extends Item {
     }
 
     public void addFocusInformation(ItemStack focusstack, EntityPlayer player, List<String> list, boolean advanced) {
-        LinkedHashMap<Short, Integer> map = new LinkedHashMap<Short, Integer>();
-        for (short id : this.getAppliedUpgrades(focusstack)) {
-            if (id < 0) continue;
-            int amt = 1;
-            if (map.containsKey(id)) {
-                amt = (Integer)map.get(id) + 1;
-            }
-            map.put(id, amt);
+        short[] applied = this.getAppliedUpgrades(focusstack);
+        FocusUpgradeType[] types = new FocusUpgradeType[applied.length];
+        for (int i = 0; i < applied.length; ++i) {
+            if (applied[i] < 0) continue;
+            types[i] = FocusUpgradeType.findById(this.getPossibleUpgradesByRank(focusstack, i + 1), applied[i], true);
         }
-        for (Short id : map.keySet()) {
-            list.add(TextFormatting.DARK_PURPLE + FocusUpgradeType.types[id].getLocalizedName() + ((Integer)map.get(id) > 1 ? " " + I18n.translateToLocal((String)("enchantment.level." + map.get(id))) : ""));
+        for (int i = 0; i < types.length; ++i) {
+            FocusUpgradeType type = types[i];
+            if (type == null) continue;
+            int level = 1;
+            for (int j = i + 1; j < types.length; ++j) {
+                if (types[j] == type) {
+                    ++level;
+                    types[j] = null;
+                }
+            }
+            list.add(TextFormatting.DARK_PURPLE + type.getLocalizedName()
+                    + (level > 1 ? " " + I18n.translateToLocal("enchantment.level." + level) : ""));
         }
     }
 

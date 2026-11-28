@@ -17,6 +17,7 @@ import net.minecraft.util.SoundCategory;
 import net.minecraft.util.SoundEvent;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.text.TextFormatting;
 import net.minecraft.world.GameType;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldProviderSurface;
@@ -38,11 +39,15 @@ import thaumcraft.common.Thaumcraft;
 import thaumcraft.common.container.ContainerFocalManipulator;
 import thaumcraft.common.lib.TCSounds;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.Random;
 import java.util.UUID;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
@@ -51,6 +56,9 @@ public class TileFocalManipulatorAuthorityRuntimeTest {
     private static final FocusUpgradeType TEST_UPGRADE = new FocusUpgradeType(64,
             new ResourceLocation("thaumcraft", "textures/foci/potency.png"),
             "test.focal.name", "test.focal.text", new AspectList().add(Aspect.AIR, 1));
+    private static final FocusUpgradeType LOCAL_UPGRADE = new FocusUpgradeType(TEST_UPGRADE.id,
+            new ResourceLocation("thaumcraft", "textures/foci/frugal.png"),
+            "test.focal.local.name", "test.focal.local.text", new AspectList().add(Aspect.FIRE, 1));
     private static final TestFocus FOCUS = new TestFocus();
     private CommonProxy oldProxy;
     private RecordingProxy proxy;
@@ -186,6 +194,50 @@ public class TileFocalManipulatorAuthorityRuntimeTest {
             assertEquals(expectedVis, creativeTile.aspects.getAmount(Aspect.AIR));
             assertEquals(required, creative.experienceLevel);
         }
+    }
+
+    @Test
+    public void overlappingIdUsesTheFocusObjectForValidationCostCompletionAndTooltip() {
+        TestWorld world = new TestWorld();
+        TestTile tile = world.attach(new TestTile());
+        LocalFocus focus = new LocalFocus(false);
+        ItemStack stack = new ItemStack(focus);
+        tile.setInventorySlotContents(0, stack);
+        TestPlayer player = new TestPlayer(world, false);
+        player.experienceLevel = 16;
+        assertSame(TEST_UPGRADE, FocusUpgradeType.types[LOCAL_UPGRADE.id]);
+        assertFalse(tile.startCraft(FocusUpgradeType.potency.id, player));
+        assertEquals(16, player.experienceLevel);
+        assertTrue(tile.startCraft(LOCAL_UPGRADE.id, player));
+        assertEquals(8, player.experienceLevel);
+        assertEquals(TileFocalManipulator.VIS_MULT, tile.aspects.getAmount(Aspect.FIRE));
+        assertEquals(0, tile.aspects.getAmount(Aspect.AIR));
+
+        tile.aspects = new AspectList();
+        tick(tile, 5);
+        assertSame(LOCAL_UPGRADE, focus.applied);
+        assertSame(TCSounds.WAND, world.lastSound);
+        assertEquals(LOCAL_UPGRADE.id, focus.getAppliedUpgrades(stack)[0]);
+        List<String> tooltip = new ArrayList<>();
+        focus.addFocusInformation(stack, player, tooltip, false);
+        assertEquals(Collections.singletonList(TextFormatting.DARK_PURPLE + LOCAL_UPGRADE.getLocalizedName()), tooltip);
+    }
+
+    @Test
+    public void twoDifferentOptionsWithTheSameIdForOneRankCannotBeSelected() {
+        TestWorld world = new TestWorld();
+        TestTile tile = world.attach(new TestTile());
+        LocalFocus focus = new LocalFocus(true);
+        ItemStack stack = new ItemStack(focus);
+        tile.setInventorySlotContents(0, stack);
+        TestPlayer player = new TestPlayer(world, false);
+        player.experienceLevel = 16;
+
+        assertFalse(tile.startCraft(LOCAL_UPGRADE.id, player));
+        assertEquals(16, player.experienceLevel);
+        assertEquals(0, tile.size);
+        assertNull(FocusUpgradeType.findById(focus.getPossibleUpgradesByRank(stack, 1), LOCAL_UPGRADE.id, true));
+        assertSame(TEST_UPGRADE, FocusUpgradeType.findById(null, LOCAL_UPGRADE.id, true));
     }
 
     @Test
@@ -366,6 +418,31 @@ public class TileFocalManipulatorAuthorityRuntimeTest {
         @Override
         public FocusUpgradeType[] getPossibleUpgradesByRank(ItemStack focusstack, int rank) {
             return rank >= 1 && rank <= 5 ? new FocusUpgradeType[]{TEST_UPGRADE} : null;
+        }
+    }
+
+    private static final class LocalFocus extends ItemFocusBasic {
+        private final boolean ambiguous;
+        private FocusUpgradeType applied;
+
+        private LocalFocus(boolean ambiguous) {
+            this.ambiguous = ambiguous;
+        }
+
+        @Override
+        public FocusUpgradeType[] getPossibleUpgradesByRank(ItemStack stack, int rank) {
+            return this.ambiguous ? new FocusUpgradeType[]{LOCAL_UPGRADE, TEST_UPGRADE} : new FocusUpgradeType[]{LOCAL_UPGRADE};
+        }
+
+        @Override
+        public boolean canApplyUpgrade(ItemStack stack, EntityPlayer player, FocusUpgradeType type, int rank) {
+            return type == LOCAL_UPGRADE;
+        }
+
+        @Override
+        public boolean applyUpgrade(ItemStack stack, FocusUpgradeType type, int rank) {
+            this.applied = type;
+            return super.applyUpgrade(stack, type, rank);
         }
     }
 

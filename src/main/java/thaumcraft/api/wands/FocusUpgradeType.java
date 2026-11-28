@@ -30,7 +30,7 @@ public class FocusUpgradeType {
         this.text = text;
         this.aspects = aspects;
         if (id < types.length && types[id] != null) {
-            LogManager.getLogger((String)"THAUMCRAFT").fatal("Focus Upgrade id " + id + " already occupied. Ignoring.");
+            LogManager.getLogger("THAUMCRAFT").warn("Focus upgrade ID {} is already registered globally; keeping the existing entry.", id);
             return;
         }
         if (id >= types.length) {
@@ -39,6 +39,21 @@ public class FocusUpgradeType {
             types = temp;
         }
         FocusUpgradeType.types[id] = this;
+    }
+
+    /** Resolves one rank's advertised ID. The global fallback is for displaying older applied upgrades only. */
+    public static FocusUpgradeType findById(FocusUpgradeType[] options, int id, boolean allowGlobalFallback) {
+        if (id < 0) return null;
+        FocusUpgradeType match = null;
+        if (options != null) {
+            for (FocusUpgradeType option : options) {
+                if (option == null || option.id != id) continue;
+                if (match != null && match != option) return null;
+                match = option;
+            }
+        }
+        if (match == null && allowGlobalFallback && id < types.length) return types[id];
+        return match;
     }
 
     public String getLocalizedName() {
@@ -56,4 +71,3 @@ public class FocusUpgradeType {
         return false;
     }
 }
-

@@ -103,7 +103,9 @@ public class GuiFocalManipulator extends GuiContainer {
         FocusUpgradeType[] allowed = focus.getPossibleUpgradesByRank(focusStack, this.rank);
         if (allowed != null) {
             for (FocusUpgradeType type : allowed) {
-                if (type != null && focus.canApplyUpgrade(focusStack, this.mc.player, type, this.rank)) {
+                if (type != null && FocusUpgradeType.findById(allowed, type.id, false) == type
+                        && !this.possibleUpgrades.contains(type)
+                        && focus.canApplyUpgrade(focusStack, this.mc.player, type, this.rank)) {
                     this.possibleUpgrades.add(type);
                 }
             }
@@ -151,10 +153,11 @@ public class GuiFocalManipulator extends GuiContainer {
         ItemStack focusStack = this.table.getStackInSlot(0);
         if (focusStack.isEmpty() || !(focusStack.getItem() instanceof ItemFocusBasic)) return;
 
-        short[] applied = ((ItemFocusBasic) focusStack.getItem()).getAppliedUpgrades(focusStack);
+        ItemFocusBasic focus = (ItemFocusBasic) focusStack.getItem();
+        short[] applied = focus.getAppliedUpgrades(focusStack);
         for (int i = 0; i < applied.length; ++i) {
-            if (applied[i] < 0 || applied[i] >= FocusUpgradeType.types.length) continue;
-            FocusUpgradeType type = FocusUpgradeType.types[applied[i]];
+            if (applied[i] < 0) continue;
+            FocusUpgradeType type = FocusUpgradeType.findById(focus.getPossibleUpgradesByRank(focusStack, i + 1), applied[i], true);
             if (type == null) continue;
             drawIcon(type.icon, this.guiLeft + 56 + i * 16, this.guiTop + 32, 16, 16);
         }
@@ -279,20 +282,15 @@ public class GuiFocalManipulator extends GuiContainer {
     }
 
     private FocusUpgradeType getSelectedType() {
-        if (this.selected < 0 || this.selected >= FocusUpgradeType.types.length) return null;
-        return FocusUpgradeType.types[this.selected];
+        for (FocusUpgradeType type : this.possibleUpgrades) {
+            if (type.id == this.selected) return type;
+        }
+        return null;
     }
 
     private boolean canStartUpgrade() {
-        if (this.table.size > 0 || this.rank < 1 || !isSelectedUpgradeAvailable()) return false;
+        if (this.table.size > 0 || this.rank < 1 || getSelectedType() == null) return false;
         return hasEnoughExperience(getRequiredExperience());
-    }
-
-    private boolean isSelectedUpgradeAvailable() {
-        for (FocusUpgradeType type : this.possibleUpgrades) {
-            if (type.id == this.selected) return true;
-        }
-        return false;
     }
 
     private int getRequiredExperience() {

@@ -80,10 +80,11 @@ public class TileFocalManipulator extends TileThaumcraft implements ITickable, I
                         && this.getStackInSlot(0).getItem() instanceof ItemFocusBasic) {
                     complete = true;
                     ItemFocusBasic focus = (ItemFocusBasic) this.getStackInSlot(0).getItem();
-                    if (this.upgrade >= 0 && this.upgrade < FocusUpgradeType.types.length
-                            && FocusUpgradeType.types[this.upgrade] != null) {
-                        focus.applyUpgrade(this.getStackInSlot(0), FocusUpgradeType.types[this.upgrade], this.rank);
-                        upgraded = true;
+                    if (this.rank >= 1 && this.rank <= 5) {
+                        ItemStack focusStack = this.getStackInSlot(0);
+                        FocusUpgradeType selected = FocusUpgradeType.findById(
+                                focus.getPossibleUpgradesByRank(focusStack, this.rank), this.upgrade, false);
+                        if (selected != null) upgraded = focus.applyUpgrade(focusStack, selected, this.rank);
                     }
                 }
             }
@@ -118,18 +119,8 @@ public class TileFocalManipulator extends TileThaumcraft implements ITickable, I
         int xp = this.rank * XP_MULT;
         if (player.experienceLevel < xp) return false;
 
-        FocusUpgradeType[] allowed = focus.getPossibleUpgradesByRank(focusStack, this.rank);
-        if (allowed == null) return false;
-
-        boolean found = false;
-        for (FocusUpgradeType type : allowed) {
-            if (type != null && type.id == id) {
-                found = true;
-                break;
-            }
-        }
-        if (!found || id < 0 || id >= FocusUpgradeType.types.length || FocusUpgradeType.types[id] == null) return false;
-        if (!focus.canApplyUpgrade(focusStack, player, FocusUpgradeType.types[id], this.rank)) return false;
+        FocusUpgradeType selected = FocusUpgradeType.findById(focus.getPossibleUpgradesByRank(focusStack, this.rank), id, false);
+        if (selected == null || !focus.canApplyUpgrade(focusStack, player, selected, this.rank)) return false;
 
         int amount = VIS_MULT;
         for (int i = 1; i < this.rank; ++i) {
@@ -137,7 +128,7 @@ public class TileFocalManipulator extends TileThaumcraft implements ITickable, I
         }
 
         AspectList cost = new AspectList();
-        for (Aspect aspect : FocusUpgradeType.types[id].aspects.getAspects()) {
+        for (Aspect aspect : selected.aspects.getAspects()) {
             cost.add(aspect, amount);
         }
         this.aspects = reduceToPrimals(cost);

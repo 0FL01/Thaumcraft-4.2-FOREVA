@@ -41,6 +41,18 @@ public class GuiFocalManipulatorVisDisplayGuardTest {
                 source.contains("VIS_FORMAT.format((float) remaining / 100.0F)"));
     }
 
+    @Test
+    public void costAndInstalledIconUseTheFocusUpgradesInsteadOfTheGlobalSlot() throws IOException {
+        String source = read("src/main/java/thaumcraft/client/gui/GuiFocalManipulator.java");
+        int start = source.indexOf("private FocusUpgradeType getSelectedType()");
+        int end = source.indexOf("private boolean canStartUpgrade()", start);
+        assertTrue(start >= 0 && end > start);
+        String selection = source.substring(start, end);
+        assertTrue(selection.contains("this.possibleUpgrades") && selection.contains("return type;"));
+        assertTrue(source.contains("focus.getPossibleUpgradesByRank(focusStack, i + 1), applied[i], true"));
+        assertFalse(source.contains("FocusUpgradeType.types["));
+    }
+
     private static String read(String path) throws IOException {
         return new String(Files.readAllBytes(Paths.get(path)), StandardCharsets.UTF_8);
     }

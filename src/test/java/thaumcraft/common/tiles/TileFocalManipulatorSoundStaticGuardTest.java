@@ -25,14 +25,13 @@ public class TileFocalManipulatorSoundStaticGuardTest {
         assertTrue("successful craft must play its sound before returning",
                 start.indexOf("return true;") > start.indexOf(startSound));
 
-        int applyUpgrade = update.indexOf("focus.applyUpgrade(");
-        int upgraded = update.indexOf("upgraded = true;", applyUpgrade);
-        int successSound = update.indexOf("this.world.playSound(null, this.pos, TCSounds.WAND, SoundCategory.BLOCKS, 1.0F, 1.0F);", upgraded);
-        int failureSound = update.indexOf("this.world.playSound(null, this.pos, TCSounds.CRAFTFAIL, SoundCategory.BLOCKS, 0.33F, 1.0F);", upgraded);
+        int applyUpgrade = update.indexOf("upgraded = focus.applyUpgrade(");
+        int successSound = update.indexOf("this.world.playSound(null, this.pos, TCSounds.WAND, SoundCategory.BLOCKS, 1.0F, 1.0F);", applyUpgrade);
+        int failureSound = update.indexOf("this.world.playSound(null, this.pos, TCSounds.CRAFTFAIL, SoundCategory.BLOCKS, 0.33F, 1.0F);", applyUpgrade);
         assertTrue("completion sound must follow a successfully applied upgrade",
-                applyUpgrade >= 0 && upgraded > applyUpgrade && successSound > upgraded);
+                applyUpgrade >= 0 && successSound > applyUpgrade);
         assertTrue("an interrupted craft must use the failure branch",
-                update.indexOf("if (upgraded)", upgraded) > upgraded && failureSound > successSound);
+                update.indexOf("if (upgraded)", applyUpgrade) > applyUpgrade && failureSound > successSound);
 
         assertEquals(1, occurrences(tile, "TCSounds.CRAFTSTART"));
         assertEquals(1, occurrences(tile, "TCSounds.WAND"));
