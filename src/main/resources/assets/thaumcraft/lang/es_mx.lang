@@ -1,6 +1,9 @@
 itemGroup.thaumcraft=Thaumcraft
 enchantment.haste=Prisa
 enchantment.repair=Reparación Mágica
+enchantment.frugal=Ahorrador
+enchantment.potency=Potencia
+enchantment.wand_fortune=Fortuna de varita
 enchantment.special.sapless=Drenado de Vida Menor
 enchantment.special.sapgreat=Drenado de Vida Mayor
 potion.fluxtaint=Contaminación Tóxica

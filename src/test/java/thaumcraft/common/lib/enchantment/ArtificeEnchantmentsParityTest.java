@@ -75,14 +75,39 @@ public class ArtificeEnchantmentsParityTest {
         assertEquals("enchantment.haste", haste.getName());
         assertEquals("enchantment.repair", repair.getName());
 
-        Properties language = new Properties();
-        try (InputStream input = this.getClass().getClassLoader()
-                .getResourceAsStream("assets/thaumcraft/lang/en_us.lang")) {
-            assertNotNull("Processed en_us.lang resource is missing", input);
-            language.load(new InputStreamReader(input, StandardCharsets.UTF_8));
-        }
+        Properties language = loadLanguage("en_us");
         assertEquals("Haste", language.getProperty(haste.getName()));
         assertEquals("Repair", language.getProperty(repair.getName()));
+    }
+
+    @Test
+    public void wandEnchantmentsHaveEnglishFallbackAndSimplifiedChineseNames() throws IOException {
+        String frugal = new EnchantmentFrugal().getName();
+        String potency = new EnchantmentPotency().getName();
+        String fortune = new EnchantmentWandFortune().getName();
+        assertEquals("enchantment.frugal", frugal);
+        assertEquals("enchantment.potency", potency);
+        assertEquals("enchantment.wand_fortune", fortune);
+
+        Properties english = loadLanguage("en_us");
+        assertEquals("Frugal", english.getProperty(frugal));
+        assertEquals("Potency", english.getProperty(potency));
+        assertEquals("Wand Fortune", english.getProperty(fortune));
+
+        Properties chinese = loadLanguage("zh_cn");
+        assertEquals("节俭", chinese.getProperty(frugal));
+        assertEquals("潜能", chinese.getProperty(potency));
+        assertEquals("法杖好运", chinese.getProperty(fortune));
+    }
+
+    private Properties loadLanguage(String locale) throws IOException {
+        Properties language = new Properties();
+        try (InputStream input = this.getClass().getClassLoader()
+                .getResourceAsStream("assets/thaumcraft/lang/" + locale + ".lang")) {
+            assertNotNull("Processed " + locale + ".lang resource is missing", input);
+            language.load(new InputStreamReader(input, StandardCharsets.UTF_8));
+        }
+        return language;
     }
 
     private static int recipeXp(net.minecraft.enchantment.Enchantment enchantment) {

@@ -1,6 +1,9 @@
 itemGroup.thaumcraft=Thaumcraft
 enchantment.haste=Спешка
 enchantment.repair=Восстановление
+enchantment.frugal=Бережливость
+enchantment.potency=Мощь
+enchantment.wand_fortune=Удача жезла
 enchantment.special.sapless=Слабое истощение
 enchantment.special.sapgreat=Сильное истощение
 potion.fluxtaint=Магический яд

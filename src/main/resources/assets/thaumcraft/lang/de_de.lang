@@ -1,6 +1,9 @@
 itemGroup.thaumcraft=Thaumcraft
 enchantment.haste=Hast
 enchantment.repair=Reparieren
+enchantment.frugal=Sparsamkeit
+enchantment.potency=Macht
+enchantment.wand_fortune=Zauberstabglück
 enchantment.special.sapless=Leichtes Zehren
 enchantment.special.sapgreat=Starkes Zehren
 potion.fluxtaint=Fluxvergiftung

@@ -1,6 +1,9 @@
 itemGroup.thaumcraft=Thaumcraft
 enchantment.haste=Hâte
 enchantment.repair=Réparation
+enchantment.frugal=Économe
+enchantment.potency=Force
+enchantment.wand_fortune=Fortune de la baguette
 enchantment.special.sapless=Faible Absorption
 enchantment.special.sapgreat=Grande Absorption
 potion.fluxtaint=Poison corrupteur

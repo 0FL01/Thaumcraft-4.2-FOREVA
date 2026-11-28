@@ -3,6 +3,9 @@
 itemGroup.thaumcraft=Thaumcraft
 enchantment.haste=Haste
 enchantment.repair=Repair
+enchantment.frugal=Frugal
+enchantment.potency=Potency
+enchantment.wand_fortune=Wand Fortune
 enchantment.special.sapless=Lesser Sapping
 enchantment.special.sapgreat=Greater Sapping
 # Potions
