@@ -23,7 +23,7 @@ public class FocusPech extends ItemFocusBasic {
 
     private static final String DEPTH_SPRITE = "thaumcraft:items/focus_pech_depth";
 
-    public static final FocusUpgradeType nightshade = new FocusUpgradeType(15, new ResourceLocation("thaumcraft", "textures/foci/nightshade.png"), "focus.upgrade.nightshade.name", "focus.upgrade.nightshade.text", new AspectList().add(Aspect.LIFE, 1).add(Aspect.POISON, 1).add(Aspect.MAGIC, 1));
+    public static final FocusUpgradeType nightshade = new FocusUpgradeType(new ResourceLocation("thaumcraft:nightshade"), new ResourceLocation("thaumcraft", "textures/foci/nightshade.png"), "focus.upgrade.nightshade.name", "focus.upgrade.nightshade.text", new AspectList().add(Aspect.LIFE, 1).add(Aspect.POISON, 1).add(Aspect.MAGIC, 1));
 
     public FocusPech() {
         super();

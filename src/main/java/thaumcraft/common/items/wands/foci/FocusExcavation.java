@@ -37,7 +37,7 @@ public class FocusExcavation extends ItemFocusBasic {
     private static final HashMap<String, Float> breakcount = new HashMap<>();
     private static final HashMap<String, BlockPos> lastBlock = new HashMap<>();
     private static final HashMap<String, Object> beam = new HashMap<>();
-    public static final FocusUpgradeType dowsing = new FocusUpgradeType(20, new ResourceLocation("thaumcraft", "textures/foci/dowsing.png"), "focus.upgrade.dowsing.name", "focus.upgrade.dowsing.text", new AspectList().add(Aspect.MINE, 1));
+    public static final FocusUpgradeType dowsing = new FocusUpgradeType(new ResourceLocation("thaumcraft:dowsing"), new ResourceLocation("thaumcraft", "textures/foci/dowsing.png"), "focus.upgrade.dowsing.name", "focus.upgrade.dowsing.text", new AspectList().add(Aspect.MINE, 1));
 
     public FocusExcavation() {
         super();

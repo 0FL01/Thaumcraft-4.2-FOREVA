@@ -46,6 +46,12 @@ Minecraft 1.12.2, Forge 14.23.5.2847, Java 8, and Baubles. JEI 4.16.1.1012 is op
 
 You may include this implementation in modpacks and create addons or other modifications based on it under the terms of the [MIT License](LICENSE).
 
+**Breaking focus-upgrade API:** upgrades now require registered namespaced keys,
+not numeric IDs. Existing addon binaries must be updated; upgrade clients and
+servers together and back up existing worlds before migrating. See the
+[API and save-migration guide](docs/focus-upgrades.md), including the limits of
+recovering old dynamically numbered addon data.
+
 ## Development
 
 ```bash
@@ -55,4 +61,3 @@ You may include this implementation in modpacks and create addons or other modif
 ## License
 
 MIT License. See [LICENSE](LICENSE). Thaumcraft 4.2.3.5 is by Azanor.
-

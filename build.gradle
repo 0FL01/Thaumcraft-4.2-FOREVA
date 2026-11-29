@@ -156,3 +156,17 @@ test {
 }
 
 idea { module { inheritOutputDirs = true } }
+
+// Development-only addon fixture; never included in production/API jars.
+task compileFocusUpgradeProbe(type: JavaCompile, dependsOn: classes) {
+    source = fileTree('scripts/smoke-probes/focus-upgrades') { include '*.java' }
+    classpath = sourceSets.main.compileClasspath + sourceSets.main.output
+    destinationDir = file('.tmp/focus-upgrades-probe/classes')
+    sourceCompatibility = targetCompatibility = '1.8'
+}
+
+task focusUpgradeProbeJar(type: Jar, dependsOn: compileFocusUpgradeProbe) {
+    archiveName = 'focus-upgrades-probe-dev.jar'
+    destinationDir = file('.smoke')
+    from compileFocusUpgradeProbe.destinationDir
+}

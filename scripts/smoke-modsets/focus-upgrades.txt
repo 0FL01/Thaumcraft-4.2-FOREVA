@@ -1,0 +1,4 @@
+# Local source fixture: ./scripts/dev.sh gradle focusUpgradeProbeJar
+# Intentionally rebuilt from this checkout; no pinned external binary/hash.
+# expect-log: FOCUS_UPGRADES_PROBE PASS
+focus-upgrades-probe-dev.jar | - | scripts/smoke-probes/focus-upgrades/KeyedFocusProbe.java | direct

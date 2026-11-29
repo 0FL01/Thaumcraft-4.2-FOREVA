@@ -49,8 +49,9 @@ public class GuiFocalManipulatorVisDisplayGuardTest {
         assertTrue(start >= 0 && end > start);
         String selection = source.substring(start, end);
         assertTrue(selection.contains("this.possibleUpgrades") && selection.contains("return type;"));
-        assertTrue(source.contains("focus.getPossibleUpgradesByRank(focusStack, i + 1), applied[i], true"));
+        assertTrue(source.contains("FocusUpgradeType.get(applied[i])"));
         assertFalse(source.contains("FocusUpgradeType.types["));
+        assertTrue(source.contains("if (selectedType == null) {\n            this.selected = null;"));
     }
 
     private static String read(String path) throws IOException {

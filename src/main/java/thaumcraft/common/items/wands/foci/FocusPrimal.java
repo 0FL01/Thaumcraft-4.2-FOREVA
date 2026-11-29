@@ -18,7 +18,7 @@ import thaumcraft.common.lib.TCSounds;
 
 public class FocusPrimal extends ItemFocusBasic {
 
-    public static final FocusUpgradeType seeker = new FocusUpgradeType(16, new ResourceLocation("thaumcraft", "textures/foci/seeker.png"), "focus.upgrade.seeker.name", "focus.upgrade.seeker.text", new AspectList().add(Aspect.SENSES, 1).add(Aspect.MIND, 1));
+    public static final FocusUpgradeType seeker = new FocusUpgradeType(new ResourceLocation("thaumcraft:seeker"), new ResourceLocation("thaumcraft", "textures/foci/seeker.png"), "focus.upgrade.seeker.name", "focus.upgrade.seeker.text", new AspectList().add(Aspect.SENSES, 1).add(Aspect.MIND, 1));
 
     public FocusPrimal() {
         super();

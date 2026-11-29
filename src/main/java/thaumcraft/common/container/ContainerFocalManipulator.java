@@ -7,6 +7,7 @@ import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.SoundCategory;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
 import thaumcraft.api.wands.ItemFocusBasic;
 import thaumcraft.common.lib.TCSounds;
@@ -53,14 +54,19 @@ public class ContainerFocalManipulator extends Container {
                 && player.getDistanceSq((double) pos.getX() + 0.5D, (double) pos.getY() + 0.5D, (double) pos.getZ() + 0.5D) <= 64.0D;
     }
 
-    @Override
-    public boolean enchantItem(EntityPlayer playerIn, int id) {
-        if (this.table != null && id >= 0 && !this.table.startCraft(id, playerIn)) {
+    public boolean selectUpgrade(EntityPlayer playerIn, ResourceLocation key, int rank) {
+        if (playerIn == null || playerIn.openContainer != this || !canInteractWith(playerIn)
+                || this.table.size > 0) return false;
+        ItemStack stack = this.table.getStackInSlot(0);
+        if (stack.isEmpty() || !(stack.getItem() instanceof ItemFocusBasic)
+                || ((ItemFocusBasic) stack.getItem()).getNextUpgradeRank(stack) != rank) return false;
+        if (!this.table.startCraft(key, playerIn)) {
             if (this.table.getWorld() != null) {
                 this.table.getWorld().playSound(null, this.table.getPos(), TCSounds.CRAFTFAIL, SoundCategory.BLOCKS, 0.33F, 1.0F);
             }
+            return false;
         }
-        return false;
+        return true;
     }
 
     @Override

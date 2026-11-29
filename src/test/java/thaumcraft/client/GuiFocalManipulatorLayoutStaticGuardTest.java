@@ -28,7 +28,7 @@ public class GuiFocalManipulatorLayoutStaticGuardTest {
                 source.contains("if (canStartUpgrade()) {")
                         && source.contains("if (canStartUpgrade() && isMouseIn(mouseX, mouseY, START_X, START_Y, START_WIDTH, START_HEIGHT))"));
         assertTrue("Start click must keep the vanilla enchant-packet route",
-                source.contains("this.mc.playerController.sendEnchantPacket(this.inventorySlots.windowId, this.selected);"));
+                source.contains("new PacketFocusUpgradeToServer(this.inventorySlots.windowId, this.rank, this.selected)"));
         assertTrue("All players must possess the displayed experience level",
                 source.contains("this.mc.player.experienceLevel >= required"));
         assertFalse("Creative mode must not bypass the experience prerequisite",

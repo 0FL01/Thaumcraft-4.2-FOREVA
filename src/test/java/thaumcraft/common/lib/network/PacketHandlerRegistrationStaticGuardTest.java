@@ -30,6 +30,8 @@ public class PacketHandlerRegistrationStaticGuardTest {
                 source.contains("public static final int REFERENCE_PACKET_COUNT = 39;"));
         assertTrue("PacketHandler should keep discriminator mismatch guard",
                 source.contains("if (idx != REFERENCE_PACKET_COUNT) {"));
+        assertTrue("keyed focus selections append discriminator39 without shifting original packets",
+                source.contains("register(PacketFocusUpgradeToServer.class, idx, Side.SERVER);"));
     }
 
     @Test

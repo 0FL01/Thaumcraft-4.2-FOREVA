@@ -19,6 +19,8 @@ import thaumcraft.api.wands.ItemFocusBasic;
 import thaumcraft.client.lib.UtilsFX;
 import thaumcraft.common.container.ContainerFocalManipulator;
 import thaumcraft.common.lib.TCSounds;
+import thaumcraft.common.lib.network.PacketHandler;
+import thaumcraft.common.lib.network.misc.PacketFocusUpgradeToServer;
 import thaumcraft.common.tiles.TileFocalManipulator;
 
 public class GuiFocalManipulator extends GuiContainer {
@@ -39,7 +41,7 @@ public class GuiFocalManipulator extends GuiContainer {
     private final TileFocalManipulator table;
     private final List<FocusUpgradeType> possibleUpgrades = new ArrayList<FocusUpgradeType>();
     private final AspectList selectedCost = new AspectList();
-    private int selected = -1;
+    private ResourceLocation selected;
     private int rank = -1;
 
     public GuiFocalManipulator(InventoryPlayer playerInventory, TileFocalManipulator table) {
@@ -89,21 +91,21 @@ public class GuiFocalManipulator extends GuiContainer {
 
         ItemStack focusStack = this.table.getStackInSlot(0);
         if (focusStack.isEmpty() || !(focusStack.getItem() instanceof ItemFocusBasic)) {
-            this.selected = -1;
+            this.selected = null;
             return;
         }
 
         ItemFocusBasic focus = (ItemFocusBasic) focusStack.getItem();
         this.rank = this.table.size > 0 && this.table.rank > 0 ? this.table.rank : getNextRank(focus, focusStack);
         if (this.rank < 1) {
-            this.selected = -1;
+            this.selected = null;
             return;
         }
 
         FocusUpgradeType[] allowed = focus.getPossibleUpgradesByRank(focusStack, this.rank);
         if (allowed != null) {
             for (FocusUpgradeType type : allowed) {
-                if (type != null && FocusUpgradeType.findById(allowed, type.id, false) == type
+                if (type != null && FocusUpgradeType.find(allowed, type.getRegistryName()) == type
                         && !this.possibleUpgrades.contains(type)
                         && focus.canApplyUpgrade(focusStack, this.mc.player, type, this.rank)) {
                     this.possibleUpgrades.add(type);
@@ -118,24 +120,21 @@ public class GuiFocalManipulator extends GuiContainer {
         }
 
         FocusUpgradeType selectedType = getSelectedType();
-        if (selectedType != null && selectedType.aspects != null) {
-            int amount = TileFocalManipulator.VIS_MULT;
-            for (int i = 1; i < this.rank; ++i) {
-                amount *= 2;
-            }
-            for (Aspect aspect : selectedType.aspects.getAspects()) {
-                addPrimalCost(aspect, selectedType.aspects.getAmount(aspect) * amount);
-            }
+        if (selectedType == null) {
+            this.selected = null;
+            return;
+        }
+        int amount = TileFocalManipulator.VIS_MULT;
+        for (int i = 1; i < this.rank; ++i) {
+            amount *= 2;
+        }
+        for (Aspect aspect : selectedType.aspects.getAspects()) {
+            addPrimalCost(aspect, selectedType.aspects.getAmount(aspect) * amount);
         }
     }
 
     private int getNextRank(ItemFocusBasic focus, ItemStack focusStack) {
-        short[] applied = focus.getAppliedUpgrades(focusStack);
-        int nextRank = 1;
-        while (nextRank <= 5 && applied[nextRank - 1] != -1) {
-            ++nextRank;
-        }
-        return nextRank > 5 ? -1 : nextRank;
+        return focus.getNextUpgradeRank(focusStack);
     }
 
     private void addPrimalCost(Aspect aspect, int amount) {
@@ -154,11 +153,13 @@ public class GuiFocalManipulator extends GuiContainer {
         if (focusStack.isEmpty() || !(focusStack.getItem() instanceof ItemFocusBasic)) return;
 
         ItemFocusBasic focus = (ItemFocusBasic) focusStack.getItem();
-        short[] applied = focus.getAppliedUpgrades(focusStack);
+        ResourceLocation[] applied = focus.getAppliedUpgrades(focusStack);
         for (int i = 0; i < applied.length; ++i) {
-            if (applied[i] < 0) continue;
-            FocusUpgradeType type = FocusUpgradeType.findById(focus.getPossibleUpgradesByRank(focusStack, i + 1), applied[i], true);
-            if (type == null) continue;
+            FocusUpgradeType type = FocusUpgradeType.get(applied[i]);
+            if (type == null) {
+                if (focus.isUpgradeSlotOccupied(focusStack, i + 1)) this.fontRenderer.drawString("?", this.guiLeft + 60 + i * 16, this.guiTop + 36, 0xff5555);
+                continue;
+            }
             drawIcon(type.icon, this.guiLeft + 56 + i * 16, this.guiTop + 32, 16, 16);
         }
     }
@@ -168,7 +169,7 @@ public class GuiFocalManipulator extends GuiContainer {
             FocusUpgradeType type = this.possibleUpgrades.get(i);
             int x = this.guiLeft + OPTIONS_X + i * OPTION_SIZE;
             int y = this.guiTop + OPTIONS_Y;
-            if (type.id == this.selected) {
+            if (type.getRegistryName().equals(this.selected)) {
                 GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
                 this.mc.getTextureManager().bindTexture(TEXTURE);
                 this.drawTexturedModalRect(x, y, 200, 0, OPTION_SIZE, OPTION_SIZE);
@@ -178,7 +179,7 @@ public class GuiFocalManipulator extends GuiContainer {
     }
 
     private void drawSelectedCost() {
-        if (this.selected < 0 || this.rank < 1) return;
+        if (this.selected == null || this.rank < 1) return;
 
         int xp = getRequiredExperience();
         boolean enoughExperience = hasEnoughExperience(xp);
@@ -211,6 +212,10 @@ public class GuiFocalManipulator extends GuiContainer {
 
     private void drawProgress() {
         if (this.table.size <= 0) return;
+        if (this.table.isCraftUnavailable()) {
+            this.fontRenderer.drawString("?", this.guiLeft + 92, this.guiTop + START_Y, 0xff5555);
+            return;
+        }
         int start = 0;
         this.mc.getTextureManager().bindTexture(TEXTURE);
         for (Aspect aspect : this.table.aspects.getAspectsSorted()) {
@@ -240,7 +245,7 @@ public class GuiFocalManipulator extends GuiContainer {
     protected void mouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException {
         super.mouseClicked(mouseX, mouseY, mouseButton);
         if (canStartUpgrade() && isMouseIn(mouseX, mouseY, START_X, START_Y, START_WIDTH, START_HEIGHT)) {
-            this.mc.playerController.sendEnchantPacket(this.inventorySlots.windowId, this.selected);
+            PacketHandler.INSTANCE.sendToServer(new PacketFocusUpgradeToServer(this.inventorySlots.windowId, this.rank, this.selected));
             this.playButtonClick();
             return;
         }
@@ -248,8 +253,8 @@ public class GuiFocalManipulator extends GuiContainer {
             for (int i = 0; i < this.possibleUpgrades.size(); ++i) {
                 if (!isMouseIn(mouseX, mouseY, OPTIONS_X + i * OPTION_SIZE, OPTIONS_Y,
                         OPTION_SIZE, OPTION_SIZE)) continue;
-                int id = this.possibleUpgrades.get(i).id;
-                this.selected = this.selected == id ? -1 : id;
+                ResourceLocation key = this.possibleUpgrades.get(i).getRegistryName();
+                this.selected = key.equals(this.selected) ? null : key;
                 this.playButtonClick();
                 return;
             }
@@ -257,7 +262,12 @@ public class GuiFocalManipulator extends GuiContainer {
     }
 
     private void drawControlTooltip(int mouseX, int mouseY) {
-        if (this.selected < 0 || this.rank < 1) return;
+        if (this.table.isCraftUnavailable() && isMouseIn(mouseX, mouseY, START_X, START_Y, START_WIDTH, START_HEIGHT)) {
+            this.drawHoveringText(java.util.Arrays.asList(TextFormatting.RED + I18n.translateToLocal("focus.upgrade.unavailable"),
+                    this.table.getUpgradeLabel()), mouseX, mouseY);
+            return;
+        }
+        if (this.selected == null || this.rank < 1) return;
         if (isMouseIn(mouseX, mouseY, 48, 48, 36, 36)) {
             this.drawHoveringText(Collections.singletonList(I18n.translateToLocal("wandtable.text1")), mouseX, mouseY);
         } else if (isMouseIn(mouseX, mouseY, 108, 58, 36, 16)) {
@@ -283,7 +293,7 @@ public class GuiFocalManipulator extends GuiContainer {
 
     private FocusUpgradeType getSelectedType() {
         for (FocusUpgradeType type : this.possibleUpgrades) {
-            if (type.id == this.selected) return type;
+            if (type.getRegistryName().equals(this.selected)) return type;
         }
         return null;
     }

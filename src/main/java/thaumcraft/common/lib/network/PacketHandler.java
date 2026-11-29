@@ -25,6 +25,7 @@ import thaumcraft.common.lib.network.misc.PacketBoreDig;
 import thaumcraft.common.lib.network.misc.PacketConfig;
 import thaumcraft.common.lib.network.misc.PacketFlyToServer;
 import thaumcraft.common.lib.network.misc.PacketFocusChangeToServer;
+import thaumcraft.common.lib.network.misc.PacketFocusUpgradeToServer;
 import thaumcraft.common.lib.network.misc.PacketItemKeyToServer;
 import thaumcraft.common.lib.network.misc.PacketMiscEvent;
 import thaumcraft.common.lib.network.misc.PacketNote;
@@ -98,6 +99,7 @@ public class PacketHandler {
         if (idx != REFERENCE_PACKET_COUNT) {
             throw new IllegalStateException("Thaumcraft packet discriminator table changed: expected " + REFERENCE_PACKET_COUNT + " entries, got " + idx);
         }
+        register(PacketFocusUpgradeToServer.class, idx, Side.SERVER);
     }
 
     @SuppressWarnings("unchecked")

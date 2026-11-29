@@ -42,7 +42,7 @@ public class TileFocalManipulatorSoundStaticGuardTest {
     public void rejectedStartShouldRemainOwnedByTheContainer() throws IOException {
         String container = read("src/main/java/thaumcraft/common/container/ContainerFocalManipulator.java");
 
-        assertTrue(container.contains("!this.table.startCraft(id, playerIn)"));
+        assertTrue(container.contains("!this.table.startCraft(key, playerIn)"));
         assertTrue(container.contains("TCSounds.CRAFTFAIL, SoundCategory.BLOCKS, 0.33F, 1.0F"));
         assertEquals(0, occurrences(container, "TCSounds.CRAFTSTART"));
         assertEquals(0, occurrences(container, "TCSounds.WAND"));

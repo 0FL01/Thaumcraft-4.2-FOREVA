@@ -33,11 +33,15 @@ import org.junit.Test;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.wands.FocusUpgradeType;
+import thaumcraft.api.wands.FocusUpgradeTestRegistry;
 import thaumcraft.api.wands.ItemFocusBasic;
 import thaumcraft.common.CommonProxy;
 import thaumcraft.common.Thaumcraft;
 import thaumcraft.common.container.ContainerFocalManipulator;
 import thaumcraft.common.lib.TCSounds;
+import thaumcraft.common.lib.network.misc.PacketFocusUpgradeToServer;
+import io.netty.buffer.ByteBuf;
+import io.netty.buffer.Unpooled;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -53,10 +57,10 @@ import static org.junit.Assert.assertTrue;
 
 public class TileFocalManipulatorAuthorityRuntimeTest {
     private static final BlockPos POS = new BlockPos(0, 64, 0);
-    private static final FocusUpgradeType TEST_UPGRADE = new FocusUpgradeType(64,
+    private static final FocusUpgradeType TEST_UPGRADE = new FocusUpgradeType(new ResourceLocation("testa:burst"),
             new ResourceLocation("thaumcraft", "textures/foci/potency.png"),
             "test.focal.name", "test.focal.text", new AspectList().add(Aspect.AIR, 1));
-    private static final FocusUpgradeType LOCAL_UPGRADE = new FocusUpgradeType(TEST_UPGRADE.id,
+    private static final FocusUpgradeType LOCAL_UPGRADE = new FocusUpgradeType(new ResourceLocation("testb:burst"),
             new ResourceLocation("thaumcraft", "textures/foci/frugal.png"),
             "test.focal.local.name", "test.focal.local.text", new AspectList().add(Aspect.FIRE, 1));
     private static final TestFocus FOCUS = new TestFocus();
@@ -66,6 +70,9 @@ public class TileFocalManipulatorAuthorityRuntimeTest {
     @BeforeClass
     public static void bootstrapMinecraftStatics() {
         Bootstrap.register();
+        FocusUpgradeTestRegistry.bootstrap();
+        FocusUpgradeTestRegistry.register(TEST_UPGRADE);
+        FocusUpgradeTestRegistry.register(LOCAL_UPGRADE);
     }
 
     @Before
@@ -139,7 +146,7 @@ public class TileFocalManipulatorAuthorityRuntimeTest {
         assertSame(originalAspects, tile.aspects);
         assertEquals(100, tile.size);
         assertEquals(1, tile.rank);
-        assertEquals(TEST_UPGRADE.id, tile.upgrade);
+        assertEquals(TEST_UPGRADE.getRegistryName(), tile.upgrade);
     }
 
     @Test
@@ -170,12 +177,12 @@ public class TileFocalManipulatorAuthorityRuntimeTest {
             survivalTile.setInventorySlotContents(0, focusAtRank(rank));
             TestPlayer survival = new TestPlayer(survivalWorld, false);
             survival.experienceLevel = required - 1;
-            assertFalse(survivalTile.startCraft(TEST_UPGRADE.id, survival));
+            assertFalse(survivalTile.startCraft(TEST_UPGRADE.getRegistryName(), survival));
             assertEquals(0, survivalTile.size);
             assertEquals(required - 1, survival.experienceLevel);
 
             survival.experienceLevel = required;
-            assertTrue(survivalTile.startCraft(TEST_UPGRADE.id, survival));
+            assertTrue(survivalTile.startCraft(TEST_UPGRADE.getRegistryName(), survival));
             assertEquals(rank, survivalTile.rank);
             assertEquals(expectedVis, survivalTile.aspects.getAmount(Aspect.AIR));
             assertEquals(expectedVis, survivalTile.size);
@@ -186,18 +193,18 @@ public class TileFocalManipulatorAuthorityRuntimeTest {
             creativeTile.setInventorySlotContents(0, focusAtRank(rank));
             TestPlayer creative = new TestPlayer(creativeWorld, true);
             creative.experienceLevel = required - 1;
-            assertFalse(creativeTile.startCraft(TEST_UPGRADE.id, creative));
+            assertFalse(creativeTile.startCraft(TEST_UPGRADE.getRegistryName(), creative));
             assertEquals(required - 1, creative.experienceLevel);
 
             creative.experienceLevel = required;
-            assertTrue(creativeTile.startCraft(TEST_UPGRADE.id, creative));
+            assertTrue(creativeTile.startCraft(TEST_UPGRADE.getRegistryName(), creative));
             assertEquals(expectedVis, creativeTile.aspects.getAmount(Aspect.AIR));
             assertEquals(required, creative.experienceLevel);
         }
     }
 
     @Test
-    public void overlappingIdUsesTheFocusObjectForValidationCostCompletionAndTooltip() {
+    public void separateNamespacesUseTheirRegisteredObjectForValidationCostCompletionAndTooltip() {
         TestWorld world = new TestWorld();
         TestTile tile = world.attach(new TestTile());
         LocalFocus focus = new LocalFocus(false);
@@ -205,10 +212,10 @@ public class TileFocalManipulatorAuthorityRuntimeTest {
         tile.setInventorySlotContents(0, stack);
         TestPlayer player = new TestPlayer(world, false);
         player.experienceLevel = 16;
-        assertSame(TEST_UPGRADE, FocusUpgradeType.types[LOCAL_UPGRADE.id]);
-        assertFalse(tile.startCraft(FocusUpgradeType.potency.id, player));
+        assertSame(TEST_UPGRADE, FocusUpgradeType.get(TEST_UPGRADE.getRegistryName()));
+        assertFalse(tile.startCraft(FocusUpgradeType.potency.getRegistryName(), player));
         assertEquals(16, player.experienceLevel);
-        assertTrue(tile.startCraft(LOCAL_UPGRADE.id, player));
+        assertTrue(tile.startCraft(LOCAL_UPGRADE.getRegistryName(), player));
         assertEquals(8, player.experienceLevel);
         assertEquals(TileFocalManipulator.VIS_MULT, tile.aspects.getAmount(Aspect.FIRE));
         assertEquals(0, tile.aspects.getAmount(Aspect.AIR));
@@ -217,14 +224,14 @@ public class TileFocalManipulatorAuthorityRuntimeTest {
         tick(tile, 5);
         assertSame(LOCAL_UPGRADE, focus.applied);
         assertSame(TCSounds.WAND, world.lastSound);
-        assertEquals(LOCAL_UPGRADE.id, focus.getAppliedUpgrades(stack)[0]);
+        assertEquals(LOCAL_UPGRADE.getRegistryName(), focus.getAppliedUpgrades(stack)[0]);
         List<String> tooltip = new ArrayList<>();
         focus.addFocusInformation(stack, player, tooltip, false);
         assertEquals(Collections.singletonList(TextFormatting.DARK_PURPLE + LOCAL_UPGRADE.getLocalizedName()), tooltip);
     }
 
     @Test
-    public void twoDifferentOptionsWithTheSameIdForOneRankCannotBeSelected() {
+    public void unregisteredDefinitionCannotImpersonateARegisteredKey() {
         TestWorld world = new TestWorld();
         TestTile tile = world.attach(new TestTile());
         LocalFocus focus = new LocalFocus(true);
@@ -233,11 +240,90 @@ public class TileFocalManipulatorAuthorityRuntimeTest {
         TestPlayer player = new TestPlayer(world, false);
         player.experienceLevel = 16;
 
-        assertFalse(tile.startCraft(LOCAL_UPGRADE.id, player));
+        assertFalse(tile.startCraft(LOCAL_UPGRADE.getRegistryName(), player));
         assertEquals(16, player.experienceLevel);
         assertEquals(0, tile.size);
-        assertNull(FocusUpgradeType.findById(focus.getPossibleUpgradesByRank(stack, 1), LOCAL_UPGRADE.id, true));
-        assertSame(TEST_UPGRADE, FocusUpgradeType.findById(null, LOCAL_UPGRADE.id, true));
+        assertNull(FocusUpgradeType.find(focus.getPossibleUpgradesByRank(stack, 1), LOCAL_UPGRADE.getRegistryName()));
+        assertNull(FocusUpgradeType.find(null, LOCAL_UPGRADE.getRegistryName()));
+    }
+
+    @Test
+    public void keyedPacketRoundTripChecksWindowDistanceRankOfferAndXpBeforeMutation() {
+        TestWorld world = new TestWorld();
+        TestTile tile = world.attach(new TestTile());
+        tile.setInventorySlotContents(0, new ItemStack(FOCUS));
+        TestPlayer player = new TestPlayer(world, false);
+        player.setPosition(0.5D, 64.5D, 0.5D);
+        player.experienceLevel = 16;
+        ContainerFocalManipulator container = new ContainerFocalManipulator(player.inventory, tile);
+        container.windowId = 256;
+        player.openContainer = container;
+        assertFalse(new PacketFocusUpgradeToServer(255, 1, TEST_UPGRADE.getRegistryName()).handle(player));
+        assertFalse(new PacketFocusUpgradeToServer(256, 2, TEST_UPGRADE.getRegistryName()).handle(player));
+        assertFalse(new PacketFocusUpgradeToServer(256, 1, LOCAL_UPGRADE.getRegistryName()).handle(player));
+        player.setPosition(100, 64, 0);
+        assertFalse(new PacketFocusUpgradeToServer(256, 1, TEST_UPGRADE.getRegistryName()).handle(player));
+        player.setPosition(0.5D, 64.5D, 0.5D);
+        player.experienceLevel = 7;
+        assertFalse(new PacketFocusUpgradeToServer(256, 1, TEST_UPGRADE.getRegistryName()).handle(player));
+        assertEquals(0, tile.size);
+        assertEquals(7, player.experienceLevel);
+        player.experienceLevel = 16;
+        PacketFocusUpgradeToServer incoming = new PacketFocusUpgradeToServer();
+        ByteBuf wire = Unpooled.buffer();
+        try {
+            new PacketFocusUpgradeToServer(256, 1, TEST_UPGRADE.getRegistryName()).toBytes(wire);
+            incoming.fromBytes(wire);
+            assertEquals(0, wire.readableBytes());
+        } finally { wire.release(); }
+        assertTrue(incoming.handle(player));
+        assertEquals(8, player.experienceLevel);
+        assertEquals(TEST_UPGRADE.getRegistryName(), tile.upgrade);
+        assertFalse(incoming.handle(player));
+        assertEquals(8, player.experienceLevel);
+    }
+
+    @Test
+    public void unknownActiveIdentityPausesWithoutDrainingOrOverwritingItsNbt() {
+        TestWorld world = new TestWorld();
+        TestTile tile = world.attach(new TestTile());
+        tile.setInventorySlotContents(0, new ItemStack(FOCUS));
+        setActive(tile);
+        tile.upgrade = new ResourceLocation("removedaddon:burst");
+        assertTrue(tile.isCraftUnavailable());
+        assertEquals("removedaddon:burst", tile.getUpgradeLabel());
+        for (int i = 0; i < 10; ++i) tile.update();
+        assertEquals(100, tile.size);
+        assertEquals(100, tile.aspects.getAmount(Aspect.AIR));
+        NBTTagCompound saved = new NBTTagCompound();
+        tile.writeCustomNBT(saved);
+        assertEquals("removedaddon:burst", saved.getString("upgrade"));
+        tile.setInventorySlotContents(0, ItemStack.EMPTY);
+        tick(tile, 5);
+        assertEquals(0, tile.size);
+        assertNull(tile.upgrade);
+        assertSame(TCSounds.CRAFTFAIL, world.lastSound);
+    }
+
+    @Test
+    public void unresolvedNumericCraftIsPreservedAsOpaqueMigrationData() {
+        TestTile original = new TestTile();
+        original.setInventorySlotContents(0, new ItemStack(Items.BLAZE_ROD));
+        NBTTagCompound old = new NBTTagCompound();
+        original.writeCustomNBT(old);
+        old.setInteger("upgrade", 22);
+        old.setInteger("rank", 2);
+        old.setInteger("size", 800);
+        TestWorld world = new TestWorld();
+        TestTile restored = world.attach(new TestTile());
+        restored.readCustomNBT(old);
+        tick(restored, 10);
+        assertTrue(restored.isCraftUnavailable());
+        NBTTagCompound saved = new NBTTagCompound();
+        restored.writeCustomNBT(saved);
+        assertEquals(old.getTag("upgrade"), saved.getTag("upgrade"));
+        assertEquals(800, restored.size);
+        assertNull(restored.upgrade);
     }
 
     @Test
@@ -339,7 +425,7 @@ public class TileFocalManipulatorAuthorityRuntimeTest {
         source.aspects = new AspectList().add(Aspect.AIR, 321).add(Aspect.FIRE, 123);
         source.size = 444;
         source.rank = 4;
-        source.upgrade = TEST_UPGRADE.id;
+        source.upgrade = TEST_UPGRADE.getRegistryName();
 
         NBTTagCompound saved = new NBTTagCompound();
         source.writeCustomNBT(saved);
@@ -355,7 +441,7 @@ public class TileFocalManipulatorAuthorityRuntimeTest {
         assertEquals(123, restored.aspects.getAmount(Aspect.FIRE));
         assertEquals(444, restored.size);
         assertEquals(4, restored.rank);
-        assertEquals(TEST_UPGRADE.id, restored.upgrade);
+        assertEquals(TEST_UPGRADE.getRegistryName(), restored.upgrade);
     }
 
     @Test
@@ -367,11 +453,11 @@ public class TileFocalManipulatorAuthorityRuntimeTest {
         completion.aspects = new AspectList();
         completion.size = 200;
         completion.rank = 1;
-        completion.upgrade = TEST_UPGRADE.id;
+        completion.upgrade = TEST_UPGRADE.getRegistryName();
 
         tick(completion, 5);
 
-        assertEquals(TEST_UPGRADE.id, FOCUS.getAppliedUpgrades(completedFocus)[0]);
+        assertEquals(TEST_UPGRADE.getRegistryName(), FOCUS.getAppliedUpgrades(completedFocus)[0]);
         assertSame(TCSounds.WAND, completionWorld.lastSound);
         assertEquals(0, completion.size);
 
@@ -384,7 +470,7 @@ public class TileFocalManipulatorAuthorityRuntimeTest {
 
         tick(failure, 5);
 
-        assertEquals(-1, FOCUS.getAppliedUpgrades(failedFocus)[0]);
+        assertNull(FOCUS.getAppliedUpgrades(failedFocus)[0]);
         assertSame(TCSounds.CRAFTFAIL, failureWorld.lastSound);
         assertEquals(0, failure.size);
     }
@@ -407,7 +493,7 @@ public class TileFocalManipulatorAuthorityRuntimeTest {
         tile.aspects = new AspectList().add(Aspect.AIR, 100);
         tile.size = 100;
         tile.rank = 1;
-        tile.upgrade = TEST_UPGRADE.id;
+        tile.upgrade = TEST_UPGRADE.getRegistryName();
     }
 
     private static void tick(TileFocalManipulator tile, int count) {
@@ -431,7 +517,8 @@ public class TileFocalManipulatorAuthorityRuntimeTest {
 
         @Override
         public FocusUpgradeType[] getPossibleUpgradesByRank(ItemStack stack, int rank) {
-            return this.ambiguous ? new FocusUpgradeType[]{LOCAL_UPGRADE, TEST_UPGRADE} : new FocusUpgradeType[]{LOCAL_UPGRADE};
+            return this.ambiguous ? new FocusUpgradeType[]{new FocusUpgradeType(LOCAL_UPGRADE.getRegistryName(),
+                    LOCAL_UPGRADE.icon, LOCAL_UPGRADE.name, LOCAL_UPGRADE.text, LOCAL_UPGRADE.aspects)} : new FocusUpgradeType[]{LOCAL_UPGRADE};
         }
 
         @Override

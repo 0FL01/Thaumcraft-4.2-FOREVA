@@ -10,17 +10,16 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.EnumRarity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NBTBase;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.util.text.TextFormatting;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.text.translation.I18n;
 import net.minecraft.world.World;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
-import thaumcraft.api.wands.FocusUpgradeType;
 
 public class ItemFocusBasic
 extends Item {
@@ -57,11 +56,13 @@ extends Item {
     }
 
     public void addFocusInformation(ItemStack focusstack, EntityPlayer player, List<String> list, boolean advanced) {
-        short[] applied = this.getAppliedUpgrades(focusstack);
+        ResourceLocation[] applied = this.getAppliedUpgrades(focusstack);
         FocusUpgradeType[] types = new FocusUpgradeType[applied.length];
         for (int i = 0; i < applied.length; ++i) {
-            if (applied[i] < 0) continue;
-            types[i] = FocusUpgradeType.findById(this.getPossibleUpgradesByRank(focusstack, i + 1), applied[i], true);
+            types[i] = FocusUpgradeType.get(applied[i]);
+            if (types[i] == null && isUpgradeSlotOccupied(focusstack, i + 1)) {
+                list.add(TextFormatting.RED + I18n.translateToLocal("focus.upgrade.unavailable") + ": " + getUpgradeLabel(focusstack, i + 1));
+            }
         }
         for (int i = 0; i < types.length; ++i) {
             FocusUpgradeType type = types[i];
@@ -104,8 +105,8 @@ extends Item {
 
     public String getSortingHelper(ItemStack focusstack) {
         String out = "";
-        for (short id : this.getAppliedUpgrades(focusstack)) {
-            out = out + id;
+        for (ResourceLocation key : this.getAppliedUpgrades(focusstack)) {
+            out = out + (key == null ? "" : key.toString()) + ";";
         }
         return out;
     }
@@ -126,25 +127,30 @@ extends Item {
         return null;
     }
 
-    public short[] getAppliedUpgrades(ItemStack focusstack) {
-        short[] l = new short[]{-1, -1, -1, -1, -1};
+    public ResourceLocation[] getAppliedUpgrades(ItemStack focusstack) {
+        ResourceLocation[] l = new ResourceLocation[5];
         NBTTagList nbttaglist = this.getFocusUpgradeTagList(focusstack);
         if (nbttaglist == null) {
             return l;
         }
         for (int j = 0; j < nbttaglist.tagCount() && j < 5; ++j) {
-            l[j] = nbttaglist.getCompoundTagAt(j).getShort("id");
+            l[j] = FocusUpgradeType.parseKey(nbttaglist.getCompoundTagAt(j).getString("key"));
         }
         return l;
     }
 
     public boolean applyUpgrade(ItemStack focusstack, FocusUpgradeType type, int rank) {
-        short[] upgrades = this.getAppliedUpgrades(focusstack);
-        if (upgrades[rank - 1] != -1 || rank < 1 || rank > 5) {
+        if (rank < 1 || rank > 5 || type == null || FocusUpgradeType.get(type.getRegistryName()) != type
+                || hasUnresolvedUpgrades(focusstack) || isUpgradeSlotOccupied(focusstack, rank)) {
             return false;
         }
-        upgrades[rank - 1] = type.id;
-        this.setFocusUpgradeTagList(focusstack, upgrades);
+        if (!focusstack.hasTagCompound()) focusstack.setTagCompound(new NBTTagCompound());
+        NBTTagList upgrades = getFocusUpgradeTagList(focusstack);
+        if (upgrades == null) upgrades = new NBTTagList();
+        while (upgrades.tagCount() < 5) upgrades.appendTag(new NBTTagCompound());
+        upgrades.getCompoundTagAt(rank - 1).setString("key", type.getRegistryName().toString());
+        focusstack.getTagCompound().setTag("upgrade", upgrades);
+        focusstack.getTagCompound().setInteger("focusUpgradeVersion", 1);
         return true;
     }
 
@@ -157,12 +163,13 @@ extends Item {
     }
 
     public int getUpgradeLevel(ItemStack focusstack, FocusUpgradeType focusUpgradetype) {
-        short[] list = this.getAppliedUpgrades(focusstack);
         int level = 0;
-        for (short id : list) {
-            if (id != focusUpgradetype.id) continue;
-            ++level;
-        }
+        if (focusUpgradetype == null || FocusUpgradeType.get(focusUpgradetype.getRegistryName()) != focusUpgradetype) return 0;
+        NBTTagList tags = getFocusUpgradeTagList(focusstack);
+        if (tags == null) return 0;
+        String key = focusUpgradetype.getRegistryName().toString();
+        for (int i = 0; i < tags.tagCount() && i < 5; ++i)
+            if (key.equals(tags.getCompoundTagAt(i).getString("key"))) ++level;
         return level;
     }
 
@@ -181,21 +188,44 @@ extends Item {
     }
 
     private NBTTagList getFocusUpgradeTagList(ItemStack focusstack) {
+        FocusUpgradeMigration.migrate(focusstack);
         return focusstack.getTagCompound() == null ? null : focusstack.getTagCompound().getTagList("upgrade", 10);
     }
 
-    private void setFocusUpgradeTagList(ItemStack focusstack, short[] upgrades) {
-        if (!focusstack.hasTagCompound()) {
-            focusstack.setTagCompound(new NBTTagCompound());
+    public boolean isUpgradeSlotOccupied(ItemStack stack, int rank) {
+        NBTTagList list = getFocusUpgradeTagList(stack);
+        return list != null && rank >= 1 && rank <= list.tagCount() && !list.getCompoundTagAt(rank - 1).isEmpty();
+    }
+
+    public boolean hasUnresolvedUpgrades(ItemStack stack) {
+        NBTTagList tags = getFocusUpgradeTagList(stack);
+        NBTTagCompound root = stack.getTagCompound();
+        if (root != null && (root.hasKey("focusUpgradeVersion") && root.getInteger("focusUpgradeVersion") != 1
+                || root.hasKey("upgrade") && !root.hasKey("upgrade", 9))) return true;
+        if (tags == null) return false;
+        if (root != null && root.hasKey("upgrade", 9)) {
+            NBTTagList raw = (NBTTagList) root.getTag("upgrade");
+            if (raw.tagCount() > 0 && raw.getTagType() != 10) return true;
         }
-        NBTTagCompound nbttagcompound = focusstack.getTagCompound();
-        NBTTagList tlist = new NBTTagList();
-        nbttagcompound.setTag("upgrade", (NBTBase)tlist);
-        for (short id : upgrades) {
-            NBTTagCompound f = new NBTTagCompound();
-            f.setShort("id", id);
-            tlist.appendTag((NBTBase)f);
+        if (tags.tagCount() > 5) return true;
+        for (int i = 0; i < tags.tagCount(); ++i) {
+            NBTTagCompound tag = tags.getCompoundTagAt(i);
+            if (!tag.isEmpty() && FocusUpgradeType.get(FocusUpgradeType.parseKey(tag.getString("key"))) == null) return true;
         }
+        return false;
+    }
+
+    public int getNextUpgradeRank(ItemStack stack) {
+        if (hasUnresolvedUpgrades(stack)) return -1;
+        for (int rank = 1; rank <= 5; ++rank) if (!isUpgradeSlotOccupied(stack, rank)) return rank;
+        return -1;
+    }
+
+    public String getUpgradeLabel(ItemStack stack, int rank) {
+        NBTTagList tags = getFocusUpgradeTagList(stack);
+        if (tags == null || rank < 1 || rank > tags.tagCount()) return "";
+        NBTTagCompound entry = tags.getCompoundTagAt(rank - 1);
+        return entry.hasKey("key", 8) ? entry.getString("key") : entry.toString();
     }
 
     public boolean acceptsEnchant(int id) {
