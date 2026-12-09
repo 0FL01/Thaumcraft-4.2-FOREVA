@@ -64,7 +64,7 @@ These are independently maintained ports by [psi-bit](https://github.com/psi-bit
 
 Use **one Thaumcraft core JAR**. [Thaumcraft4Reborn](https://github.com/psi-bit/Thaumcraft4Reborn) is psi-bit's separate core repository, not a third add-on to install alongside FOREVA. [BaublesEX](https://github.com/psi-bit/BaublesEX) is a Baubles replacement used in Tinkerer's documented test setup, not an additional Baubles JAR. [Botanical Machinery Reborn](https://github.com/psi-bit/Botanical_Machinery_Reborn) targets Botania, not FOREVA.
 
-Check the add-on release notes for dependencies and migration warnings. These links identify projects that target FOREVA; they do not certify every core, add-on, and dependency combination.
+Check the add-on release notes for dependencies and migration warnings. In our dedicated-server tests, Forbidden Magic v1.1.0 needed Botania to start, and Tinkerer v1.0.4 lost its Terra Fire research page. See the [compatibility matrix and API guidance](docs/compatibility/foreva-community-addons.md) for the tested combinations and prototype fixes.
 
 ## Development
 

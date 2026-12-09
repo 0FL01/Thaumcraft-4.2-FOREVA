@@ -1,0 +1,213 @@
+{
+  "date": "2026-12-09",
+  "scope": "dedicated server and post-init checks; not client gameplay",
+  "core_base": "c91e683256cfa6f7a7a46950a127eb4feea25b74",
+  "core_test_summary": {
+    "tests": 1225,
+    "failures": 0,
+    "skips": 0
+  },
+  "forge": "1.12.2-14.23.5.2860 except v2-core-2847",
+  "assets": {
+    "core.jar": "2a59aabbbc75eeac2a8f66aed01283bf0924a00b2637e22600e2f4d30777cd0f",
+    "ThaumicTinkererReborn-1.0.4.jar": "8fe0fe28e0b5bb3ba3375a91a50a48ab1a6153946eb4ee6f1986bac8237373a2",
+    "ForbiddenMagicReborn-1.1.0.jar": "9677605fbac5db0d8638e1064e99b0567d05d76583a53ac2b59cb03df9659906",
+    "!mixinbooter-12.5.jar": "933c527a140eac9a9f52b18d6acc80ab908de6368684c6295295c49305d940e5",
+    "BaublesEX-1.12.2-2.3.7.jar": "0ad5591eff1e7c20deba1325c6e90e6a191961af9b1255eedb63d0132b00147c",
+    "botania-r1.10-374.jar": "5cd8078a94c28172ee62e15b727aa7bb08612f3af86176b07bfbf2adaaafa6e5",
+    "core-candidate.jar": "521d5ef05a53d51f113813bb4de288679fa84552e91ddf7c78000a57e8e7a8a3",
+    "tinkerer-candidate.jar": "88e744d9e1bb1836c3321ee91bcf8509ed91252553e0acd645c44538a4c75d6f",
+    "forbidden-candidate.jar": "ab34d85399f22123bdb4f398843f4e5a35b7e4985048e74de6f9825033bb0aba",
+    "foreva-addon-probe-v2.jar": "564bc7c7c02b340e766aca7ff03f51238e63a34b701acb5c074bb666dd929140"
+  },
+  "runs": [
+    {
+      "case": "core",
+      "passed": true,
+      "ready": true,
+      "exit": 0,
+      "fatal": [],
+      "crash_reports": 0,
+      "seconds": 13.5
+    },
+    {
+      "case": "tinkerer",
+      "passed": false,
+      "ready": true,
+      "exit": 0,
+      "fatal": [
+        "[09:25:40] [Server thread/FATAL] [FML]: [Thaumcraft] Research [Terra Fire] not added as it overlaps with existing research [Kami Awakening]"
+      ],
+      "crash_reports": 0,
+      "seconds": 13.36
+    },
+    {
+      "case": "forbidden",
+      "passed": false,
+      "ready": false,
+      "exit": 0,
+      "fatal": [
+        "[09:25:54] [Server thread/ERROR] [minecraft/MinecraftServer]: Encountered an unexpected exception",
+        "net.minecraftforge.fml.common.LoaderExceptionModCrash: Caught exception from Forbidden Magic: Reborn (forbiddenmagicreborn)",
+        "Caused by: java.lang.NoClassDefFoundError: vazkii/botania/api/subtile/signature/SubTileSignature",
+        "[09:25:54] [Server thread/ERROR] [minecraft/MinecraftServer]: This crash report has been saved to: /work/./crash-reports/crash-2026-12-09_09.25.54-server.txt"
+      ],
+      "crash_reports": 1,
+      "seconds": 8.64
+    },
+    {
+      "case": "both",
+      "passed": false,
+      "ready": false,
+      "exit": 0,
+      "fatal": [
+        "[09:26:03] [Server thread/ERROR] [minecraft/MinecraftServer]: Encountered an unexpected exception",
+        "net.minecraftforge.fml.common.LoaderExceptionModCrash: Caught exception from Forbidden Magic: Reborn (forbiddenmagicreborn)",
+        "Caused by: java.lang.NoClassDefFoundError: vazkii/botania/api/subtile/signature/SubTileSignature",
+        "[09:26:03] [Server thread/ERROR] [minecraft/MinecraftServer]: This crash report has been saved to: /work/./crash-reports/crash-2026-12-09_09.26.03-server.txt"
+      ],
+      "crash_reports": 1,
+      "seconds": 8.93
+    },
+    {
+      "case": "core-botania",
+      "passed": true,
+      "ready": true,
+      "exit": 0,
+      "fatal": [],
+      "crash_reports": 0,
+      "seconds": 14.78
+    },
+    {
+      "case": "forbidden-botania",
+      "passed": true,
+      "ready": true,
+      "exit": 0,
+      "fatal": [],
+      "crash_reports": 0,
+      "seconds": 16.07
+    },
+    {
+      "case": "both-botania",
+      "passed": false,
+      "ready": true,
+      "exit": 0,
+      "fatal": [
+        "[09:27:02] [Server thread/FATAL] [FML]: [Thaumcraft] Research [Terra Fire] not added as it overlaps with existing research [Kami Awakening]"
+      ],
+      "crash_reports": 0,
+      "seconds": 16.56
+    },
+    {
+      "case": "v2-forbidden-control",
+      "passed": true,
+      "checks": [
+        "FOCUSBLINK PASS",
+        "hellfire-nbt-roundtrip PASS",
+        "pandemonium-nbt-roundtrip PASS",
+        "failures=0"
+      ],
+      "ready": true,
+      "exit": 0,
+      "fatal": [],
+      "crash_reports": 0,
+      "seconds": 18.24
+    },
+    {
+      "case": "v2-core-candidate",
+      "passed": true,
+      "checks": [
+        "failures=0"
+      ],
+      "ready": true,
+      "exit": 0,
+      "fatal": [],
+      "crash_reports": 0,
+      "seconds": 14.27
+    },
+    {
+      "case": "v2-core-2847",
+      "passed": true,
+      "checks": [
+        "failures=0"
+      ],
+      "ready": true,
+      "exit": 0,
+      "fatal": [],
+      "crash_reports": 0,
+      "seconds": 14.48
+    },
+    {
+      "case": "v2-tinkerer-candidate",
+      "passed": true,
+      "checks": [
+        "ICHOR_POUCH PASS",
+        "FIRE_TERRA PASS",
+        "kami-awakening-retained PASS",
+        "souls AIR[air,fire],FIRE[air,fire]=[8, 0, 0, 8]",
+        "separate-nbt-soul-tags PASS",
+        "failures=0"
+      ],
+      "ready": true,
+      "exit": 0,
+      "fatal": [],
+      "crash_reports": 0,
+      "seconds": 14.46
+    },
+    {
+      "case": "v2-forbidden-candidate",
+      "passed": true,
+      "checks": [
+        "FOCUSBLINK PASS",
+        "hellfire-nbt-roundtrip PASS",
+        "pandemonium-nbt-roundtrip PASS",
+        "failures=0"
+      ],
+      "ready": true,
+      "exit": 0,
+      "fatal": [],
+      "crash_reports": 0,
+      "seconds": 14.58
+    },
+    {
+      "case": "v2-both-candidate-no-botania",
+      "passed": true,
+      "checks": [
+        "ICHOR_POUCH PASS",
+        "FIRE_TERRA PASS",
+        "kami-awakening-retained PASS",
+        "souls AIR[air,fire],FIRE[air,fire]=[8, 0, 0, 8]",
+        "separate-nbt-soul-tags PASS",
+        "FOCUSBLINK PASS",
+        "hellfire-nbt-roundtrip PASS",
+        "pandemonium-nbt-roundtrip PASS",
+        "failures=0"
+      ],
+      "ready": true,
+      "exit": 0,
+      "fatal": [],
+      "crash_reports": 0,
+      "seconds": 14.75
+    },
+    {
+      "case": "v2-both-candidate-botania",
+      "passed": true,
+      "checks": [
+        "ICHOR_POUCH PASS",
+        "FIRE_TERRA PASS",
+        "kami-awakening-retained PASS",
+        "souls AIR[air,fire],FIRE[air,fire]=[8, 0, 0, 8]",
+        "separate-nbt-soul-tags PASS",
+        "FOCUSBLINK PASS",
+        "hellfire-nbt-roundtrip PASS",
+        "pandemonium-nbt-roundtrip PASS",
+        "failures=0"
+      ],
+      "ready": true,
+      "exit": 0,
+      "fatal": [],
+      "crash_reports": 0,
+      "seconds": 16.82
+    }
+  ]
+}

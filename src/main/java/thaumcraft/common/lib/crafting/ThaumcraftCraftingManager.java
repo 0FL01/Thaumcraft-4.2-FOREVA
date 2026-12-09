@@ -30,6 +30,7 @@ import thaumcraft.api.ThaumcraftApiHelper;
 import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.api.aspects.IEssentiaContainerItem;
+import thaumcraft.api.aspects.IStackAspectProvider;
 import thaumcraft.api.crafting.CrucibleRecipe;
 import thaumcraft.api.crafting.IArcaneRecipe;
 import thaumcraft.api.crafting.InfusionEnchantmentRecipe;
@@ -47,8 +48,15 @@ public class ThaumcraftCraftingManager {
         if (is == null || is.isEmpty()) return new AspectList();
         Item item = is.getItem();
         int meta = is.getMetadata();
-        AspectList aspects = findRegisteredObjectTags(item, meta);
-        aspects = aspects != null ? aspects.copy() : generateTags(item, meta);
+        AspectList provided = item instanceof IStackAspectProvider
+                ? ((IStackAspectProvider) item).getStackAspects(is) : null;
+        AspectList aspects;
+        if (provided != null) {
+            aspects = provided.copy();
+        } else {
+            aspects = findRegisteredObjectTags(item, meta);
+            aspects = aspects != null ? aspects.copy() : generateTags(item, meta);
+        }
         if (item instanceof ItemWandCasting) {
             if (aspects == null) aspects = new AspectList();
             thaumcraft.api.wands.WandRod rod = ItemWandCasting.getRod(is);
