@@ -5,7 +5,7 @@ A clean-room implementation inspired by Azanor's Thaumcraft 4.2.3.5 for Minecraf
 > ## Implementation is ~90% complete
 > Most features are working; only hidden bugs remain to be found and fixed.
 >
-> Addon ports are planned for the future, starting with **Thaumic Tinkerer**.
+> See [community add-ons](#community-add-ons-for-foreva) for Forge 1.12.2 ports that target FOREVA.
 
 ## Showcase
 
@@ -51,6 +51,20 @@ not numeric IDs. Existing addon binaries must be updated; upgrade clients and
 servers together and back up existing worlds before migrating. See the
 [API and save-migration guide](docs/focus-upgrades.md), including the limits of
 recovering old dynamically numbered addon data.
+
+
+### Community add-ons for FOREVA
+
+These are independently maintained ports by [psi-bit](https://github.com/psi-bit), not bundled components or an official compatibility guarantee. Both add-ons target Minecraft 1.12.2 and document Forge 14.23.5.2860.
+
+| Add-on | Source and releases | What it adds |
+| --- | --- | --- |
+| Thaumic Tinkerer Reborn | [Source](https://github.com/psi-bit/Thaumic_Tinkerer_Reborn) · [v1.0.4](https://github.com/psi-bit/Thaumic_Tinkerer_Reborn/releases/tag/V1.0.4) | Tinkerer research and recipes, including the Bottomless Pouch, Shadowbeam and Recall foci, and levitational platforms. |
+| Forbidden Magic Reborn | [Source](https://github.com/psi-bit/Forbidden_Magic_Reborn) · [v1.1.0](https://github.com/psi-bit/Forbidden_Magic_Reborn/releases/tag/V1.1.0) | Sin aspects, dark enchantments, wand rods, the Wrath Cage, and optional Botania integration. This release uses namespaced Hellfire and Pandemonium focus upgrades. |
+
+Use **one Thaumcraft core JAR**. [Thaumcraft4Reborn](https://github.com/psi-bit/Thaumcraft4Reborn) is psi-bit's separate core repository, not a third add-on to install alongside FOREVA. [BaublesEX](https://github.com/psi-bit/BaublesEX) is a Baubles replacement used in Tinkerer's documented test setup, not an additional Baubles JAR. [Botanical Machinery Reborn](https://github.com/psi-bit/Botanical_Machinery_Reborn) targets Botania, not FOREVA.
+
+Check the add-on release notes for dependencies and migration warnings. These links identify projects that target FOREVA; they do not certify every core, add-on, and dependency combination.
 
 ## Development
 
