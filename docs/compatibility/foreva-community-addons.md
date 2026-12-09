@@ -31,8 +31,17 @@ One rebuilt FOREVA core plus the two local add-on prototypes reached `Done` and 
 
 The FOREVA candidate also passed the full 1,225-test Gradle suite and core-only dedicated startup on both Forge 14.23.5.2847 and .2860. Tinkerer was rebuilt from its tagged sources with the layout/provider changes; the Forbidden Magic candidate used a targeted recompiled and reobfuscated three-class overlay on the released JAR. The [machine-readable receipt](receipts/foreva-addons-20261209.json) pins artifacts and outcomes. The [probe source](../../scripts/smoke-probes/ForevaAddonProbe.java) is test-only: compile against Forge and the FOREVA dev JAR, remap Minecraft member names from MCP stable_39 to SRG, then place the result alongside the tested JARs in a disposable dedicated server. Inspect `failures=0` and normal server readiness; the probe reports failed assertions through the log even if the server still starts.
 
+## Client qualification: Forge 14.23.5.2860
+
+A real graphical Minecraft 1.12.2 client rendered with software GL on an isolated X server and created a disposable integrated world, with the FOREVA and Tinkerer candidate JARs above and the full Forbidden Magic `f00cfe83` build plus the guard patch (SHA-256 `433acab14221a8a0b884f4fd6784aba7c86970d4b83f06d7a861d035e063ef7f`). Botania was absent. The test player received only the research completion flags needed to exercise the book, so this is not a progression or migration test.
+
+- The client applied the Tinkerer focus key and packet-handler mixins, and both creative-search mixins were observed loading in the client smoke. A sceptre opened the focus radial; a real client-to-integrated-server focus packet installed the Forbidden Magic Blink focus on that same sceptre.
+- A normal client right-click with Blink teleported the player six blocks toward a controlled target. The test did not simulate the mob effects of Hellfire or Pandemonium.
+- Thaumonomicon rendering and hit-testing found all four requested entries; clicking opened the expected recipe viewers for Terra Fire (crucible), Bottomless Pouch, Blink Focus and Profane Rod (infusion).
+- Tinkerer logged nonfatal model-loader errors for `nitor_gas#normal` and `dark_quartz_double_slab#inventory`. This is not a visual-parity result and the affected block models were not audited in this run.
+
 ## Next qualification gates
 
 1. Confirm upstream adopts the add-on-side changes, then rerun the released JARs separately and together, with Botania absent and present. Require `Done`, no crash or fatal registration error, and the feature checks above; startup alone is not enough.
-2. On a real client, open both Thaumonomicon tabs, verify Terra Fire and Bottomless Pouch navigation, and test focus switching and actual cast against the same server. Tinkerer v1.0.4 redirects internal client and packet-handler methods; an ABI scan and server startup do not establish GUI/mixin behavior.
+2. Extend the client pass to natural research progression, upgraded Blink effects, and the reported model-loader errors. Repeat client checks on published add-on builds once the changes land.
 3. Separately test discovery of multiple dropped soul variants, scan bookkeeping, and dense/infused soul inference. Do not change discovery/save identity based solely on a successful direct aspect lookup.
