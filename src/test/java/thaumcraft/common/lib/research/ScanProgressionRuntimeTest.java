@@ -2,6 +2,8 @@ package thaumcraft.common.lib.research;
 
 import com.google.common.base.Predicate;
 import com.mojang.authlib.GameProfile;
+import net.minecraft.block.BlockDoor;
+import net.minecraft.block.BlockTrapDoor;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.item.EntityItem;
@@ -10,6 +12,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Bootstrap;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.profiler.Profiler;
 import net.minecraft.tileentity.TileEntity;
@@ -49,6 +52,7 @@ import thaumcraft.api.research.IScanEventHandler;
 import thaumcraft.api.research.ScanResult;
 import thaumcraft.common.CommonProxy;
 import thaumcraft.common.Thaumcraft;
+import thaumcraft.common.config.ConfigAspects;
 import thaumcraft.common.config.ConfigItems;
 import thaumcraft.common.items.ItemResearchNotes;
 import thaumcraft.common.items.ItemResource;
@@ -58,6 +62,7 @@ import thaumcraft.common.lib.capabilities.PlayerKnowledgeProvider;
 import thaumcraft.common.tiles.TileNode;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -146,6 +151,63 @@ public class ScanProgressionRuntimeTest {
         assertEquals(2, player.knowledge().getAspectPoolFor(Aspect.AIR));
         assertTrue(ResearchManager.isResearchComplete(player, "@ASPECTSCAN"));
         assertFalse(ResearchManager.isResearchComplete(player, "ASPECTSCAN"));
+    }
+
+    @Test
+    public void reportedVanillaStacksMatchOriginalTc4235ScanTags() throws Exception {
+        registerVanillaScanTags();
+        assertItemScanTags(Items.ROTTEN_FLESH, new AspectList().add(Aspect.MAN, 1).add(Aspect.FLESH, 2));
+        assertItemScanTags(Items.OAK_DOOR, new AspectList().add(Aspect.TREE, 4)
+                .add(Aspect.MECHANISM, 1).add(Aspect.MOTION, 1));
+        assertItemScanTags(Item.getItemFromBlock(Blocks.TRAPDOOR),
+                new AspectList().add(Aspect.TREE, 2).add(Aspect.MOTION, 1));
+    }
+
+    @Test
+    public void placedOakDoorAndOpenTrapdoorResolveToTheReportedScanTags() throws Exception {
+        registerVanillaScanTags();
+        assertPlacedScanTags(Blocks.OAK_DOOR.getDefaultState().withProperty(BlockDoor.HALF, BlockDoor.EnumDoorHalf.LOWER),
+                Items.OAK_DOOR, new AspectList().add(Aspect.TREE, 4).add(Aspect.MECHANISM, 1).add(Aspect.MOTION, 1));
+        assertPlacedScanTags(Blocks.OAK_DOOR.getDefaultState().withProperty(BlockDoor.HALF, BlockDoor.EnumDoorHalf.UPPER),
+                Items.OAK_DOOR, new AspectList().add(Aspect.TREE, 4).add(Aspect.MECHANISM, 1).add(Aspect.MOTION, 1));
+        assertPlacedScanTags(Blocks.TRAPDOOR.getDefaultState().withProperty(BlockTrapDoor.OPEN, true),
+                Item.getItemFromBlock(Blocks.TRAPDOOR), new AspectList().add(Aspect.TREE, 2).add(Aspect.MOTION, 1));
+    }
+
+    private static void registerVanillaScanTags() throws Exception {
+        for (String name : new String[]{"registerVanillaItems", "registerVanillaUtilityAndMechanismTags"}) {
+            Method method = ConfigAspects.class.getDeclaredMethod(name);
+            method.setAccessible(true);
+            method.invoke(null);
+        }
+    }
+
+    private static void assertItemScanTags(Item item, AspectList expected) {
+        ScanResult result = new ScanResult((byte) 1, Item.getIdFromItem(item), 0, null, null);
+        assertEquals(expected.aspects, ScanManager.getScanAspects(result, null).aspects);
+    }
+
+    private static void assertPlacedScanTags(IBlockState state, Item item, AspectList expected) {
+        ScanWorld world = new ScanWorld();
+        BlockPos pos = new BlockPos(0, 1, 4);
+        world.setBlock(pos, state);
+        world.setHit(new RayTraceResult(new Vec3d(0.5D, 1.0D, 4.5D), EnumFacing.UP, pos));
+        TestPlayer player = new TestPlayer(world, "vanilla_scan");
+        ItemThaumometer thaumometer = new ItemThaumometer();
+        ScanResult result = thaumometer.findRawScanTarget(new ItemStack(thaumometer), world, player);
+
+        assertNotNull(result);
+        assertEquals(Item.getIdFromItem(item), result.id);
+        assertEquals(expected.aspects, ScanManager.getScanAspects(result, world).aspects);
+        assertFalse("Undiscovered aspect parents must still gate a fresh player", ScanManager.validScan(expected, player));
+        for (Aspect aspect : expected.getAspects()) {
+            for (Aspect parent : aspect.getComponents()) {
+                player.knowledge().addDiscoveredAspect(parent.getTag());
+            }
+        }
+        player.knowledge().addDiscoveredAspect(Aspect.MOTION.getTag());
+        assertTrue(ScanManager.completeScan(player, result, "@"));
+        assertEquals(1, player.knowledge().getAspectPoolFor(Aspect.MOTION));
     }
 
     @Test

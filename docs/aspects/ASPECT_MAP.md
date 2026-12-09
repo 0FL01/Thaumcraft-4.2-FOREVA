@@ -274,7 +274,7 @@ perditio (Entropy)
 | Bone | Exanimis(2), Terra(1) |
 | Gunpowder | Ignis(2), Potentia(2), Perditio(1) |
 | Ender Pearl | Vacuos(4), Iter(2) |
-| Rotten Flesh | Exanimis(2), Corpus(2), Mortuus(1) |
+| Rotten Flesh | Corpus(2), Humanus(1) |
 | Spider Eye | Bestia(2), Venenum(3), Sensus(1) |
 | Blaze Rod | Ignis(4), Potentia(2), Praecantatio(1) |
 | Ghast Tear | Spiritus(4), Ignis(2), Sensus(1) |
@@ -300,6 +300,8 @@ perditio (Entropy)
 | Repeater | COMPLEX | Machina(2) |
 | Compass | COMPLEX | Sensus(2) |
 | Clock | COMPLEX | Sensus(4), Aer(4) |
+| Oak Door | Object | Arbor(4), Machina(1), Motus(1) |
+| Wooden Trapdoor | Object | Arbor(2), Motus(1) |
 | Dispenser | COMPLEX | Machina(1) |
 | Rail | COMPLEX | Metallum(1), Iter(1) |
 | Daylight Detector | COMPLEX | Sensus(4), Machina(2), Aer(4) |
@@ -317,6 +319,14 @@ perditio (Entropy)
 | Dropper | COMPLEX | Machina(1), Permutatio(1), Vacuos(1) |
 | Trapped Chest | COMPLEX | Machina(1), Permutatio(1), Vacuos(1) |
 | Beacon | Object | Sensus(2), Lux(3), Machina(3) |
+
+The issue #31 rows (Rotten Flesh, Oak Door and Wooden Trapdoor) were checked
+through both object-tag lookup and the scan aspect path on a running Minecraft
+1.7.10 Forge 10.13.4.1614 server with [Azanor's TC 4.2.3.5 release](https://www.curseforge.com/minecraft/mc-mods/thaumcraft/files/2227552)
+(SHA-256 `3dba9786966974701578a658d1bb369bf35bdf5f363079f5ac9c4910a39113be`).
+The [1.7.10 community table](https://forum.grandgear.top/topic/2586-thaumcraft-4-%D0%B1%D0%BE%D0%BB%D1%8C%D1%88%D0%B0%D1%8F-%D1%82%D0%B0%D0%B1%D0%BB%D0%B8%D1%86%D0%B0-%D0%B0%D1%81%D0%BF%D0%B5%D0%BA%D1%82%D0%BE%D0%B2-%D0%B2-%D0%BF%D1%80%D0%B5%D0%B4%D0%BC%D0%B5%D1%82%D0%B0%D1%85-1710/) lists the same values.
+An unpinned wiki table lists 3 Arbor for the wooden door; the exact release
+returned 4. Older and TC6 tables are not used to set these quantities.
 
 ### 2.6 OreDictionary Registrations
 
@@ -701,6 +711,8 @@ These are registered conditionally when other mods add copper/tin/silver/lead:
 
 ### Arbor (Tree)
 
+- Oak Door — Arbor(4), Machina(1), Motus(1)
+- Wooden Trapdoor — Arbor(2), Motus(1)
 - Log — Arbor(4)
 - Log2 — Arbor(4)
 - Planks — Arbor(2)
@@ -789,7 +801,7 @@ These are registered conditionally when other mods add copper/tin/silver/lead:
 ### Corpus (Flesh)
 
 - Leather — Bestia(2), Corpus(1)
-- Rotten Flesh — Exanimis(2), Corpus(2), Mortuus(1)
+- Rotten Flesh — Corpus(2), Humanus(1)
 - Zombie Brain (item) — Corpus(2), Cognitio(4), Exanimis(2)
 - Candle (white) — Corpus(4), Lux(1), Praecantatio(1)
 - Candle — Lux(2), Corpus(1), Praecantatio(1)
@@ -845,6 +857,7 @@ These are registered conditionally when other mods add copper/tin/silver/lead:
 
 ### Humanus (Man)
 
+- Rotten Flesh — Corpus(2), Humanus(1)
 - Blank Girdle (Bauble) — Praecantatio(2), Humanus(1)
 - **Entity: zombie** — Exanimis(2), Humanus(1), Terra(1)
 - **Entity: giant** — Exanimis(4), Humanus(3), Terra(3)
@@ -946,6 +959,7 @@ These are registered conditionally when other mods add copper/tin/silver/lead:
 
 ### Machina (Mechanism)
 
+- Oak Door — Arbor(4), Machina(1), Motus(1)
 - Minecart — Machina(2), Iter(4)
 - Repeater — Machina(2)
 - Dispenser — Machina(1)
@@ -1003,12 +1017,13 @@ These are registered conditionally when other mods add copper/tin/silver/lead:
 ### Mortuus (Death)
 
 - Soul Sand — Terra(1), Spiritus(2), Mortuus(1)
-- Rotten Flesh — Exanimis(2), Corpus(2), Mortuus(1)
 - **Entity: eldritch_guardian** — Alienis(4), Mortuus(2), Exanimis(4)
 - **Entity: eldritch_orb** — Alienis(2), Mortuus(2)
 
 ### Motus (Motion)
 
+- Oak Door — Arbor(4), Machina(1), Motus(1)
+- Wooden Trapdoor — Arbor(2), Motus(1)
 - Vine — Herba(2), Motus(1)
 - Piston — Machina(2), Motus(4)
 - Sticky Piston — Machina(2), Motus(4)
@@ -1249,7 +1264,6 @@ These are registered conditionally when other mods add copper/tin/silver/lead:
 ### Exanimis (Undead)
 
 - Bone — Exanimis(2), Terra(1)
-- Rotten Flesh — Exanimis(2), Corpus(2), Mortuus(1)
 - Zombie Brain (item) — Corpus(2), Cognitio(4), Exanimis(2)
 - **Entity: zombie** — Exanimis(2), Humanus(1), Terra(1)
 - **Entity: giant** — Exanimis(4), Humanus(3), Terra(3)

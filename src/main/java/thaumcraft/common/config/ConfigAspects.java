@@ -188,7 +188,8 @@ public class ConfigAspects {
                 new AspectList().add(Aspect.ELDRITCH, 4).add(Aspect.MAGIC, 2).add(Aspect.TRAVEL, 4));
 
         // Mob drops
-        ThaumcraftApi.registerObjectTag(new ItemStack(Items.ROTTEN_FLESH), new AspectList().add(Aspect.UNDEAD, 2).add(Aspect.FLESH, 2).add(Aspect.DEATH, 1));
+        ThaumcraftApi.registerObjectTag(new ItemStack(Items.ROTTEN_FLESH, 1, OreDictionary.WILDCARD_VALUE),
+                new AspectList().add(Aspect.MAN, 1).add(Aspect.FLESH, 2));
         ThaumcraftApi.registerObjectTag(new ItemStack(Items.SPIDER_EYE), new AspectList().add(Aspect.BEAST, 2).add(Aspect.POISON, 3).add(Aspect.SENSES, 1));
         ThaumcraftApi.registerObjectTag(new ItemStack(Items.BLAZE_ROD), new AspectList().add(Aspect.FIRE, 4).add(Aspect.ENERGY, 2).add(Aspect.MAGIC, 1));
         ThaumcraftApi.registerObjectTag(new ItemStack(Items.GHAST_TEAR), new AspectList().add(Aspect.SOUL, 4).add(Aspect.FIRE, 2).add(Aspect.SENSES, 1));
@@ -231,6 +232,11 @@ public class ConfigAspects {
         ThaumcraftApi.registerComplexObjectTag(new ItemStack(Items.CLOCK), new AspectList().add(Aspect.SENSES, 4).add(Aspect.AIR, 4));
 
         // Mechanism/transport blocks that are central to scan and object-tag parity.
+        // Preserve the effective TC 4.2.3.5 tags rather than re-deriving them from 1.12 recipes.
+        ThaumcraftApi.registerObjectTag(new ItemStack(Items.OAK_DOOR),
+                new AspectList().add(Aspect.TREE, 4).add(Aspect.MECHANISM, 1).add(Aspect.MOTION, 1));
+        ThaumcraftApi.registerObjectTag(new ItemStack(Blocks.TRAPDOOR, 1, OreDictionary.WILDCARD_VALUE),
+                new AspectList().add(Aspect.TREE, 2).add(Aspect.MOTION, 1));
         ThaumcraftApi.registerComplexObjectTag(new ItemStack(Blocks.DISPENSER), new AspectList().add(Aspect.MECHANISM, 1));
         ThaumcraftApi.registerComplexObjectTag(new ItemStack(Blocks.RAIL, 1, OreDictionary.WILDCARD_VALUE),
                 new AspectList().add(Aspect.METAL, 1).add(Aspect.TRAVEL, 1));
