@@ -12,7 +12,7 @@ Read these files before changing code:
 
 If `.opencode/goal.md` exists, read it completely and check its `Status` before starting or resuming work. When the status is `active`, use it as the durable task anchor, reconciled with the latest user instructions and live Git state; do not treat a completed or stale goal as active work.
 
-Use `thaumcraft_src/**` and `Thaumcraft-1.7.10-4.2.3.5.jar` as read-only original 1.7.10 reference material. Use `Thaumcraft-1.12.2-6.1.BETA26.jar` as a read-only Thaumcraft 6 (1.12.2) donor reference for display transforms, model conventions, and positioning values.
+Use `thaumcraft_src/**` and a locally supplied original TC4 JAR as read-only 1.7.10 references. Use a locally supplied TC6 donor JAR for display transforms, model conventions, and positioning values. Neither original JAR belongs in Git; see the Development section in README.md.
 
 The original 1.7.10 material is a behavioral and asset reference only. It does not define a save-migration or backward-compatibility requirement.
 
@@ -29,8 +29,7 @@ Asset origin: assets (textures, sounds, models, lang, shaders, etc.) for the por
 ## Hard rules
 
 - Do not edit `thaumcraft_src/**`.
-- Do not edit `Thaumcraft-1.7.10-4.2.3.5.jar`.
-- Do not edit `Thaumcraft-1.12.2-6.1.BETA26.jar`.
+- Do not edit or commit locally supplied original Thaumcraft JARs.
 - Do not change public `thaumcraft.api.*` signatures unless there is no Forge 1.12.2-compatible alternative.
 - Do not rename packages away from original Thaumcraft package boundaries.
 - Do not change mod id, registry names, NBT keys, config keys, packet ids, GUI ids, or dimension ids silently.
@@ -177,7 +176,7 @@ For issues caused by another mod loading with Thaumcraft, use a targeted modset 
 - Record each reusable modset under `scripts/smoke-modsets/<name>.txt` with jar name, sha256, and source URL/note.
 - Prepare and run the targeted smoke with `./scripts/dev.sh smoke-modset <name>`.
 - If Baubles is already on the Gradle classpath, do not also copy a Baubles jar into `run/mods`; duplicate mod ids cause false smoke failures.
-- For Thaumcraft 6 addon API gaps, inspect `Thaumcraft-1.12.2-6.1.BETA26.jar` as the donor reference, add the smallest compatible shim, and update `docs/compatibility/tc6-shim-coverage.md`.
+- For Thaumcraft 6 addon API gaps, inspect the locally supplied TC6 donor JAR as the reference, add the smallest compatible shim, and update `docs/compatibility/tc6-shim-coverage.md`.
 - Keep production shim comments generic to the TC6 contract; keep addon-specific evidence in guard tests, smoke manifests, and the coverage doc.
 - Add a static guard test for every compatibility shim class, method, field, or lifecycle event that prevented the crash.
 - Final validation for a compatibility fix is: `./scripts/dev.sh validate`, `./scripts/dev.sh smoke-modset <name>`, then `./scripts/dev.sh build`.

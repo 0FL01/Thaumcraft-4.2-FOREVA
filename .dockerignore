@@ -1,6 +1,8 @@
 # ── Heavy / derivable ────────────────────────────────────────────────────────
-# Original JAR — keep in git, not needed in Docker build context
+# Local reference JARs are never needed in the Docker build context
+.references/
 Thaumcraft-1.7.10-4.2.3.5.jar
+Thaumcraft-1.12.2-6.1.BETA26.jar
 
 # Extracted class files — derivable from JAR via decompiler
 *.class

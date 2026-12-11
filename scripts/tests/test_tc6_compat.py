@@ -8,7 +8,11 @@ import unittest
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 SCRIPT = os.path.join(ROOT, "scripts", "tc6-compat.py")
-DONOR = os.path.join(ROOT, "Thaumcraft-1.12.2-6.1.BETA26.jar")
+DONOR = os.environ.get("FOREVA_TC6_JAR")
+DEFAULT_DONOR = os.path.join(ROOT, ".references", "Thaumcraft-1.12.2-6.1.BETA26.jar")
+if DONOR is None and os.path.isfile(DEFAULT_DONOR):
+    DONOR = DEFAULT_DONOR
+SNAPSHOT = os.path.join(ROOT, "docs", "compatibility", "abi", "tc6-6.1.BETA26-api.txt")
 
 SPEC = importlib.util.spec_from_file_location("tc6_compat", SCRIPT)
 TC6 = importlib.util.module_from_spec(SPEC)
@@ -18,7 +22,8 @@ SPEC.loader.exec_module(TC6)
 class Tc6CompatAbiTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.lines = TC6.abi_lines(DONOR)
+        with open(SNAPSHOT, encoding="utf-8") as snapshot:
+            cls.lines = snapshot.read().splitlines()
 
     def test_donor_identity_and_java_version_are_recorded(self):
         self.assertEqual(
@@ -45,7 +50,8 @@ class Tc6CompatAbiTest(unittest.TestCase):
             self.lines,
         )
 
-    def test_snapshot_is_deterministic(self):
+    @unittest.skipUnless(DONOR, "supply the original TC6 JAR to check the live donor ABI")
+    def test_live_donor_matches_snapshot(self):
         self.assertEqual(self.lines, TC6.abi_lines(DONOR))
 
 

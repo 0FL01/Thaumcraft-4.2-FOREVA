@@ -44,3 +44,8 @@ cfr.jar
 
 .decompile_out/
 gradlew.bat
+
+# Locally supplied original Thaumcraft reference JARs
+/.references/
+/Thaumcraft-1.7.10-4.2.3.5.jar
+/Thaumcraft-1.12.2-6.1.BETA26.jar

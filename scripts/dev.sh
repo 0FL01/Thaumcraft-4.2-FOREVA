@@ -179,16 +179,21 @@ trim_string() {
 }
 
 compat_validate() {
+  local donor="${FOREVA_TC6_JAR:-$ROOT/.references/Thaumcraft-1.12.2-6.1.BETA26.jar}"
+  if [[ ! -f "$donor" || ! -r "$donor" ]]; then
+    printf 'TC6 donor JAR not found or unreadable: %s\nSupply the original locally via FOREVA_TC6_JAR; see README.md.\n' "$donor" >&2
+    return 1
+  fi
   local snapshot="$ROOT/docs/compatibility/abi/tc6-6.1.BETA26-api.txt"
   local demand="$ROOT/docs/compatibility/abi/tc6-addon-demand.txt"
   local target="$ROOT/build/libs/Thaumcraft-1.0.0-universal.jar"
   local forge_src="$GRADLE_HOME_DIR/caches/minecraft/net/minecraftforge/forge/1.12.2-14.23.5.2847/stable/39/forgeSrc-1.12.2-14.23.5.2847.jar"
   local mappings="$GRADLE_HOME_DIR/caches/minecraft/de/oceanlabs/mcp/mcp_stable/39/1.12.2/srgs/mcp-srg.srg"
   python3 "$ROOT/scripts/tc6-compat.py" abi \
-    --jar "$ROOT/Thaumcraft-1.12.2-6.1.BETA26.jar" \
+    --jar "$donor" \
     --check "$snapshot" || return 1
   python3 "$ROOT/scripts/tc6-compat.py" abi-diff \
-    --donor "$ROOT/Thaumcraft-1.12.2-6.1.BETA26.jar" \
+    --donor "$donor" \
     --target "$target" \
     --check "$ROOT/docs/compatibility/abi/tc6-current-gaps.txt" || return 1
   python3 "$ROOT/scripts/tc6-compat.py" demand \

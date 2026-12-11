@@ -72,6 +72,21 @@ Check the add-on release notes for dependencies and migration warnings. In our d
 ./scripts/dev.sh image && ./scripts/dev.sh build
 ```
 
+Original Thaumcraft JARs are not included and are not needed to build, test the
+port with Gradle, or run it. The checked-in TC4 reference assets still serve
+the existing parity tests. If you need the original binaries for manual
+comparison, obtain them from the author's listings for
+[TC4 4.2.3.5](https://www.curseforge.com/minecraft/mc-mods/thaumcraft/files/2232793)
+and [TC6 6.1.BETA26](https://www.curseforge.com/minecraft/mc-mods/thaumcraft/files/2629023)
+and keep them outside Git.
+
+For the optional live TC6 ABI check, place the donor in
+`.references/Thaumcraft-1.12.2-6.1.BETA26.jar` or set `FOREVA_TC6_JAR` to an
+absolute path. Then run `./scripts/dev.sh compat-validate` after building.
+It verifies the donor against the checked-in ABI snapshot, including its
+SHA-256. Other compatibility inputs are documented in
+[TC6 validation](docs/compatibility/tc6-validation.md).
+
 ## License
 
 MIT License. See [LICENSE](LICENSE). Thaumcraft 4.2.3.5 is by Azanor.
